@@ -1,0 +1,1273 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>令和のらんか♡ リズムライブ</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;600;700;900&family=Pretendard:wght@400;600;700;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-deep: #1a0b2e;
+      --bg-mid: #2d1458;
+      --accent-pink: #ff69b4;
+      --accent-gold: #ffd54f;
+      --accent-purple: #b388ff;
+      --lane-0: rgba(255, 105, 180, 0.22);
+      --lane-1: rgba(255, 213, 79, 0.22);
+      --lane-2: rgba(179, 136, 255, 0.22);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      min-height: 100dvh;
+      background: radial-gradient(circle at 50% 20%, #3d1c73 0%, #1a0b2e 65%, #0e051a 100%);
+      color: #ffffff;
+      font-family: 'Pretendard', 'Noto Sans JP', -apple-system, BlinkMacSystemFont, sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      overflow: hidden;
+      touch-action: manipulation;
+    }
+
+    .font-jp {
+      font-family: 'Noto Sans JP', 'Pretendard', sans-serif;
+    }
+
+    /* Mobile-first App Frame */
+    .app-frame {
+      position: relative;
+      width: 100%;
+      max-width: 430px;
+      height: 100dvh;
+      max-height: 920px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      background: linear-gradient(180deg, rgba(45, 20, 88, 0.92) 0%, rgba(22, 9, 43, 0.97) 100%);
+      box-shadow: 0 0 40px rgba(179, 136, 255, 0.28);
+    }
+
+    @media (min-width: 460px) {
+      .app-frame {
+        height: 96dvh;
+        border-radius: 28px;
+        border: 2px solid rgba(255, 213, 79, 0.35);
+      }
+    }
+
+    /* Animated Stage Spotlights */
+    .spotlight {
+      position: absolute;
+      top: -20%;
+      width: 160px;
+      height: 120%;
+      pointer-events: none;
+      opacity: 0.24;
+      transform-origin: top center;
+      filter: blur(18px);
+      z-index: 1;
+    }
+    .spotlight-left {
+      left: 5%;
+      background: linear-gradient(180deg, rgba(255, 105, 180, 0.85) 0%, rgba(255, 105, 180, 0) 75%);
+      animation: swayLeft 5.5s ease-in-out infinite alternate;
+    }
+    .spotlight-right {
+      right: 5%;
+      background: linear-gradient(180deg, rgba(255, 213, 79, 0.8) 0%, rgba(255, 213, 79, 0) 75%);
+      animation: swayRight 6.2s ease-in-out infinite alternate;
+    }
+    .spotlight-center {
+      left: 50%;
+      margin-left: -90px;
+      width: 180px;
+      background: linear-gradient(180deg, rgba(179, 136, 255, 0.65) 0%, rgba(179, 136, 255, 0) 70%);
+      opacity: 0.18;
+    }
+
+    @keyframes swayLeft {
+      0% { transform: rotate(-18deg); }
+      100% { transform: rotate(12deg); }
+    }
+    @keyframes swayRight {
+      0% { transform: rotate(18deg); }
+      100% { transform: rotate(-12deg); }
+    }
+
+    /* Ambient floating petals & stars */
+    .petal-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 2;
+    }
+    .ambient-petal {
+      position: absolute;
+      top: -10%;
+      opacity: 0.7;
+      animation: driftDown linear infinite;
+    }
+    @keyframes driftDown {
+      0% { transform: translateY(-5vh) translateX(0) rotate(0deg); opacity: 0; }
+      15% { opacity: 0.85; }
+      85% { opacity: 0.85; }
+      100% { transform: translateY(110vh) translateX(35px) rotate(360deg); opacity: 0; }
+    }
+
+    /* Screen Management */
+    .screen {
+      position: relative;
+      z-index: 10;
+      display: none;
+      flex-direction: column;
+      width: 100%;
+      height: 100%;
+    }
+    .screen.active {
+      display: flex;
+      animation: screenFade 0.35s ease-out;
+    }
+    @keyframes screenFade {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Glowing Titles & Cards */
+    .glow-title {
+      text-shadow: 0 0 14px rgba(255, 105, 180, 0.85), 0 0 28px rgba(255, 213, 79, 0.45);
+    }
+    .gold-border {
+      border: 1.5px solid rgba(255, 213, 79, 0.55);
+      box-shadow: 0 0 18px rgba(255, 213, 79, 0.2), inset 0 0 14px rgba(255, 105, 180, 0.15);
+    }
+
+    /* Ranka Portrait Card */
+    .portrait-ring {
+      position: relative;
+      border-radius: 9999px;
+      padding: 4px;
+      background: linear-gradient(135deg, #ffd54f, #ff69b4, #b388ff);
+      box-shadow: 0 0 26px rgba(255, 105, 180, 0.45), 0 0 42px rgba(255, 213, 79, 0.25);
+    }
+
+    /* Buttons */
+    .btn-live {
+      background: linear-gradient(90deg, #ff5ca8 0%, #ffb74d 50%, #a875ff 100%);
+      background-size: 200% auto;
+      box-shadow: 0 6px 0 #7b1fa2, 0 10px 24px rgba(255, 105, 180, 0.4);
+      transition: transform 0.12s ease, box-shadow 0.12s ease, background-position 0.4s ease;
+    }
+    .btn-live:hover {
+      background-position: right center;
+    }
+    .btn-live:active {
+      transform: translateY(4px);
+      box-shadow: 0 2px 0 #7b1fa2, 0 4px 12px rgba(255, 105, 180, 0.35);
+    }
+
+    /* Rhythm Stage */
+    #game-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .hit-pad {
+      transition: transform 0.08s ease, box-shadow 0.08s ease, filter 0.08s ease;
+    }
+    .hit-pad.pressed {
+      transform: scale(0.93) translateY(3px);
+      filter: brightness(1.35);
+    }
+    .hit-pad-0 {
+      background: linear-gradient(180deg, rgba(255, 105, 180, 0.55) 0%, rgba(160, 42, 114, 0.85) 100%);
+      border: 2px solid #ff9ec9;
+      box-shadow: 0 4px 0 #7c1c57, 0 0 18px rgba(255, 105, 180, 0.4);
+    }
+    .hit-pad-1 {
+      background: linear-gradient(180deg, rgba(255, 213, 79, 0.65) 0%, rgba(196, 128, 12, 0.9) 100%);
+      border: 2px solid #ffe891;
+      box-shadow: 0 4px 0 #7c5106, 0 0 18px rgba(255, 213, 79, 0.45);
+    }
+    .hit-pad-2 {
+      background: linear-gradient(180deg, rgba(179, 136, 255, 0.6) 0%, rgba(89, 52, 168, 0.9) 100%);
+      border: 2px solid #d5bdff;
+      box-shadow: 0 4px 0 #3f1f85, 0 0 18px rgba(179, 136, 255, 0.4);
+    }
+
+    /* Cheer Popup */
+    .cheer-toast {
+      position: absolute;
+      left: 50%;
+      top: 22%;
+      transform: translateX(-50%);
+      pointer-events: none;
+      z-index: 25;
+      white-space: nowrap;
+      animation: cheerPop 1.15s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    @keyframes cheerPop {
+      0% { opacity: 0; transform: translateX(-50%) scale(0.7) translateY(12px); }
+      20% { opacity: 1; transform: translateX(-50%) scale(1.08) translateY(-4px); }
+      80% { opacity: 1; transform: translateX(-50%) scale(1) translateY(-10px); }
+      100% { opacity: 0; transform: translateX(-50%) scale(0.95) translateY(-28px); }
+    }
+
+    /* Judgment Popup */
+    .judge-text {
+      position: absolute;
+      left: 50%;
+      bottom: 138px;
+      transform: translateX(-50%);
+      pointer-events: none;
+      z-index: 22;
+      animation: judgePop 0.48s ease-out forwards;
+    }
+    @keyframes judgePop {
+      0% { opacity: 0; transform: translateX(-50%) scale(0.75) translateY(6px); }
+      30% { opacity: 1; transform: translateX(-50%) scale(1.12) translateY(-2px); }
+      100% { opacity: 0; transform: translateX(-50%) scale(1) translateY(-14px); }
+    }
+
+    /* Ending Envelope Animation */
+    .envelope-card {
+      background: linear-gradient(145deg, #fff8fb 0%, #fff3d6 100%);
+      color: #3a1a4e;
+      border: 2px solid #ffd54f;
+      box-shadow: 0 12px 32px rgba(255, 105, 180, 0.35), 0 0 24px rgba(255, 213, 79, 0.4);
+      animation: floatSoft 3.2s ease-in-out infinite;
+    }
+    @keyframes floatSoft {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+    .letter-open {
+      animation: letterReveal 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    @keyframes letterReveal {
+      from { opacity: 0; transform: scale(0.9) translateY(16px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-frame" id="app">
+    <!-- Stage Background Effects -->
+    <div class="spotlight spotlight-left"></div>
+    <div class="spotlight spotlight-center"></div>
+    <div class="spotlight spotlight-right"></div>
+    <div class="petal-layer" id="petal-layer"></div>
+
+    <!-- ==================== START SCREEN ==================== -->
+    <section id="screen-start" class="screen active justify-between px-5 py-6 overflow-y-auto">
+      <!-- Top Bar: Language Toggle -->
+      <div class="flex items-center justify-between">
+        <span class="text-xs font-semibold tracking-wider text-yellow-200/90 bg-white/10 px-3 py-1 rounded-full border border-yellow-300/30">
+          👑 Special Stage
+        </span>
+        <div class="flex bg-black/35 p-1 rounded-full border border-white/20">
+          <button id="lang-btn-jp" class="px-3 py-1 rounded-full text-xs font-bold transition-all text-white/70">日本語</button>
+          <button id="lang-btn-kr" class="px-3 py-1 rounded-full text-xs font-bold transition-all bg-gradient-to-r from-pink-500 to-yellow-400 text-purple-950 shadow">한국어</button>
+        </div>
+      </div>
+
+      <!-- Center Hero: Title + Ranka Portrait -->
+      <div class="flex flex-col items-center text-center my-auto py-3">
+        <div class="portrait-ring w-36 h-36 sm:w-40 sm:h-40 mb-4 overflow-hidden bg-purple-950 flex items-center justify-center">
+          <img id="start-ranka-img" alt="Ranka" class="w-full h-full object-cover rounded-full hidden" />
+          <div id="start-ranka-fallback" class="w-full h-full rounded-full bg-gradient-to-b from-purple-700 via-pink-500/70 to-amber-300/70 flex flex-col items-center justify-center relative">
+            <span class="text-4xl drop-shadow">👑</span>
+            <span class="text-5xl -mt-1 drop-shadow">🎤</span>
+            <span class="text-[11px] font-bold tracking-widest text-yellow-100 mt-1">RANKA ♡</span>
+          </div>
+        </div>
+
+        <p class="text-xs font-bold tracking-widest text-pink-200 uppercase mb-1" data-i18n="subtitle">
+          For Our Shining Idol
+        </p>
+        <h1 class="text-2xl sm:text-[26px] font-black leading-tight glow-title text-white font-jp" data-i18n="title">
+          란카의 리듬 라이브
+        </h1>
+        <p class="text-xs text-yellow-200/90 mt-1.5 font-semibold" data-i18n="fromTag">
+          From. 상요루상 (サンヨルさん)
+        </p>
+
+        <!-- Mode & Note Legend -->
+        <div class="mt-4 w-full bg-white/10 backdrop-blur-md rounded-2xl p-3 border border-white/15">
+          <p class="text-[11px] text-purple-100/90 leading-relaxed" data-i18n="startTip">
+            떨어지는 꽃잎·하트·왕관을 아래 판정선에 맞춰 터치해 주세요!
+          </p>
+          <div class="flex items-center justify-center gap-2.5 mt-2.5 text-sm">
+            <span title="Heart">💖</span>
+            <span title="Crown">👑</span>
+            <span title="Sakura">🌸</span>
+            <span title="Star">✨</span>
+            <span class="bg-yellow-400/25 border border-yellow-300/60 px-2 py-0.5 rounded-full text-xs font-bold text-yellow-200" data-i18n="dogNoteBadge">
+              🐾 푸쿠 &amp; 포코 보너스!
+            </span>
+          </div>
+        </div>
+
+        <!-- Optional MP3 Test Loader -->
+        <div class="mt-3 w-full flex flex-col items-center gap-1.5">
+          <label class="cursor-pointer w-full flex items-center justify-center gap-2 px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-dashed border-pink-300/60 text-xs font-semibold text-pink-100 transition">
+            <span data-i18n="mp3Btn">🎵 MP3 파일 선택 (테스트)</span>
+            <input type="file" id="mp3-input" accept="audio/mp3,audio/*" class="hidden" />
+          </label>
+          <span id="mp3-status" class="text-[11px] text-yellow-200/85" data-i18n="mp3StatusDefault">
+            기본 신스 멜로디 준비 완료 (bgm.mp3 자동 연동)
+          </span>
+        </div>
+      </div>
+
+      <!-- Start Action -->
+      <div class="flex flex-col items-center gap-2">
+        <button id="btn-start" class="btn-live w-full py-4 rounded-2xl text-lg font-black tracking-wide text-white flex items-center justify-center gap-2">
+          <span>✨</span>
+          <span data-i18n="startBtn">라이브 시작하기!</span>
+          <span>🎤</span>
+        </button>
+        <p class="text-[10px] text-purple-200/70" data-i18n="keyHint">
+          PC 키보드: A / S / D 또는 ← / ↓ / →
+        </p>
+      </div>
+    </section>
+
+    <!-- ==================== PLAY SCREEN ==================== -->
+    <section id="screen-play" class="screen">
+      <!-- Top HUD -->
+      <div class="relative z-20 px-4 pt-3 pb-2 bg-gradient-to-b from-black/55 to-transparent">
+        <div class="flex items-center justify-between gap-2">
+          <!-- Score & Combo -->
+          <div class="flex flex-col">
+            <span class="text-[10px] font-bold text-pink-200 uppercase tracking-wider" data-i18n="scoreLabel">SCORE</span>
+            <span id="hud-score" class="text-xl font-black text-yellow-300 leading-none tabular-nums">0</span>
+          </div>
+
+          <div class="flex flex-col items-center">
+            <span class="text-[10px] font-bold text-purple-200 uppercase tracking-wider" data-i18n="comboLabel">COMBO</span>
+            <span id="hud-combo" class="text-xl font-black text-white leading-none tabular-nums">0</span>
+          </div>
+
+          <!-- Controls: Lang & Sound -->
+          <div class="flex items-center gap-1.5">
+            <button id="hud-lang-toggle" class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-white/15 border border-white/25 text-white active:scale-95 transition">
+              JP/KR
+            </button>
+            <button id="hud-sound-toggle" class="w-8 h-8 rounded-full bg-white/15 border border-white/25 flex items-center justify-center text-sm active:scale-95 transition" aria-label="Toggle Sound">
+              🔊
+            </button>
+          </div>
+        </div>
+
+        <!-- Live Progress Bar -->
+        <div class="mt-2.5 flex items-center gap-2">
+          <div class="flex-1 h-2 bg-black/45 rounded-full overflow-hidden border border-white/15">
+            <div id="progress-fill" class="h-full w-0 bg-gradient-to-r from-pink-400 via-yellow-300 to-purple-400 rounded-full transition-all duration-100"></div>
+          </div>
+          <span id="hud-time" class="text-[11px] font-bold text-yellow-200 w-9 text-right tabular-nums">40s</span>
+        </div>
+      </div>
+
+      <!-- Canvas Play Area -->
+      <div class="relative flex-1 w-full overflow-hidden" id="stage-container">
+        <!-- Subtle background Ranka watermark -->
+        <img id="stage-ranka-bg" alt="" class="absolute inset-0 w-full h-full object-cover opacity-20 pointer-events-none hidden" />
+        <canvas id="game-canvas"></canvas>
+        <!-- Dynamic Cheer & Judgment containers -->
+        <div id="fx-layer" class="absolute inset-0 pointer-events-none overflow-hidden"></div>
+      </div>
+
+      <!-- Bottom 3-Lane Hit Buttons -->
+      <div class="relative z-20 px-3 pt-2 pb-5 bg-gradient-to-t from-[#120624] via-[#1b0933]/95 to-transparent">
+        <div class="grid grid-cols-3 gap-2.5 h-24">
+          <button class="hit-pad hit-pad-0 rounded-2xl flex flex-col items-center justify-center gap-0.5 text-white active:outline-none" data-lane="0">
+            <span class="text-2xl pointer-events-none">💖</span>
+            <span class="text-[10px] font-bold opacity-85 pointer-events-none">A / ←</span>
+          </button>
+          <button class="hit-pad hit-pad-1 rounded-2xl flex flex-col items-center justify-center gap-0.5 text-white active:outline-none" data-lane="1">
+            <span class="text-2xl pointer-events-none">👑</span>
+            <span class="text-[10px] font-bold opacity-85 pointer-events-none">S / ↓</span>
+          </button>
+          <button class="hit-pad hit-pad-2 rounded-2xl flex flex-col items-center justify-center gap-0.5 text-white active:outline-none" data-lane="2">
+            <span class="text-2xl pointer-events-none">🌸</span>
+            <span class="text-[10px] font-bold opacity-85 pointer-events-none">D / →</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== ENDING SCREEN ==================== -->
+    <section id="screen-end" class="screen justify-between px-5 py-6 overflow-y-auto">
+      <canvas id="confetti-canvas" class="absolute inset-0 pointer-events-none z-0"></canvas>
+
+      <div class="relative z-10 flex flex-col items-center text-center">
+        <div class="text-xs font-bold tracking-widest text-yellow-200 bg-white/10 px-3 py-1 rounded-full border border-yellow-300/40 mb-2" data-i18n="liveClear">
+          🎉 LIVE CLEAR! 🎉
+        </div>
+        <h2 class="text-2xl font-black glow-title font-jp" data-i18n="endTitle">
+          최고의 무대였어요!
+        </h2>
+
+        <!-- Result Stats -->
+        <div class="mt-3 w-full grid grid-cols-4 gap-2 bg-black/35 backdrop-blur-md rounded-2xl p-3 border border-white/15">
+          <div class="flex flex-col items-center">
+            <span class="text-[10px] text-pink-200 font-bold" data-i18n="rankLabel">RANK</span>
+            <span id="end-rank" class="text-2xl font-black text-yellow-300">S</span>
+          </div>
+          <div class="flex flex-col items-center">
+            <span class="text-[10px] text-purple-200 font-bold" data-i18n="scoreLabel">SCORE</span>
+            <span id="end-score" class="text-lg font-black text-white mt-0.5 tabular-nums">0</span>
+          </div>
+          <div class="flex flex-col items-center">
+            <span class="text-[10px] text-purple-200 font-bold">MAX</span>
+            <span id="end-combo" class="text-lg font-black text-white mt-0.5 tabular-nums">0</span>
+          </div>
+          <div class="flex flex-col items-center">
+            <span class="text-[10px] text-yellow-200 font-bold">PERFECT</span>
+            <span id="end-perfect" class="text-lg font-black text-pink-300 mt-0.5 tabular-nums">0</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Interactive Envelope / Letter Card -->
+      <div class="relative z-10 my-4 flex-1 flex flex-col items-center justify-center">
+        <!-- Closed Envelope State -->
+        <button id="envelope-btn" class="envelope-card w-full max-w-[320px] rounded-3xl p-6 flex flex-col items-center justify-center gap-2 cursor-pointer transition-transform active:scale-95">
+          <span class="text-5xl">💌</span>
+          <span class="text-sm font-black text-purple-900" data-i18n="envelopeTitle">특별한 팬레터가 도착했어요!</span>
+          <span class="text-xs font-bold text-pink-600" data-i18n="envelopeFrom">From. 상요루상 (サンヨルさん)</span>
+          <span class="mt-2 inline-block px-4 py-1.5 rounded-full bg-gradient-to-r from-pink-500 to-purple-500 text-white text-xs font-bold shadow" data-i18n="openLetterBtn">
+            눌러서 편지 열기 ✨
+          </span>
+        </button>
+
+        <!-- Opened Letter State -->
+        <div id="letter-card" class="hidden envelope-card letter-open w-full rounded-3xl p-5 text-left relative">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-lg">👑🌸</span>
+            <span class="text-[11px] font-extrabold text-pink-600 bg-pink-100 px-2.5 py-0.5 rounded-full" data-i18n="letterBadge">
+              To. 란카 (らんか)
+            </span>
+          </div>
+          <p id="letter-body" class="text-[13.5px] leading-relaxed font-semibold text-purple-950 font-jp whitespace-pre-line">
+          </p>
+          <div class="mt-3 pt-2.5 border-t border-pink-200 flex items-center justify-between">
+            <span class="text-sm">🐾💖🐾</span>
+            <span class="text-xs font-black text-purple-800" data-i18n="letterSign">
+              From. 상요루상 드림♡
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Ending Buttons -->
+      <div class="relative z-10 flex gap-2.5">
+        <button id="btn-home" class="flex-1 py-3.5 rounded-2xl bg-white/15 border border-white/25 text-white font-bold text-sm active:scale-95 transition" data-i18n="homeBtn">
+          처음으로
+        </button>
+        <button id="btn-replay" class="btn-live flex-[1.6] py-3.5 rounded-2xl text-white font-black text-sm" data-i18n="replayBtn">
+          다시 하기 🎤
+        </button>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. CONFIGURATION (Easy customization for GitHub Pages)
+    // =========================================================================
+    const RANKA_IMG = 'ranka.jpg';
+    const BGM_FILE = 'bgm.mp3';
+    const GAME_DURATION = 40; // seconds
+
+    // =========================================================================
+    // 2. TRANSLATIONS (KR / JP)
+    // =========================================================================
+    const I18N = {
+      kr: {
+        subtitle: 'For Our Shining Idol',
+        title: '란카의 리듬 라이브',
+        fromTag: 'From. 상요루상 (サンヨルさん)',
+        startTip: '떨어지는 꽃잎·하트·왕관을 아래 판정선에 맞춰 터치해 주세요!',
+        dogNoteBadge: '🐾 푸쿠 & 포코 보너스!',
+        mp3Btn: '🎵 MP3 파일 선택 (테스트)',
+        mp3StatusDefault: '기본 신스 멜로디 준비 완료 (bgm.mp3 자동 연동)',
+        mp3Loaded: (name) => `로드됨: ${name}`,
+        mp3AutoFound: 'bgm.mp3 감지됨! MP3로 재생됩니다.',
+        startBtn: '라이브 시작하기!',
+        keyHint: 'PC 키보드: A / S / D 또는 ← / ↓ / →',
+        scoreLabel: 'SCORE',
+        comboLabel: 'COMBO',
+        liveClear: '🎉 LIVE CLEAR! 🎉',
+        endTitle: '최고의 무대였어요!',
+        rankLabel: 'RANK',
+        envelopeTitle: '특별한 팬레터가 도착했어요!',
+        envelopeFrom: 'From. 상요루상 (サンヨルさん)',
+        openLetterBtn: '눌러서 편지 열기 ✨',
+        letterBadge: 'To. 란카 (らんか)',
+        letterBody:
+          '항상 밝고 빛나는 무대를 보여줘서 정말 고마워요!\n사랑스러운 푸쿠, 포코와 함께 매일 웃음이 가득하길 바랄게요.\n앞으로도 언제나 응원할게요!\n— 상요루상 드림♡',
+        letterSign: 'From. 상요루상 드림♡',
+        homeBtn: '처음으로',
+        replayBtn: '다시 하기 🎤',
+        cheers: [
+          '란카 최고!',
+          '반짝반짝!',
+          '푸쿠&포코도 응원 중🐾',
+          '사랑해♡',
+          '오늘도 귀여워!'
+        ]
+      },
+      jp: {
+        subtitle: 'For Our Shining Idol',
+        title: '令和のらんか♡ リズムライブ',
+        fromTag: 'From. サンヨルさん (상요루상)',
+        startTip: '降ってくる花びら・ハート・王冠を下のラインに合わせてタップしてね！',
+        dogNoteBadge: '🐾 プク＆ポコ ボーナス！',
+        mp3Btn: '🎵 MP3ファイル選択 (テスト)',
+        mp3StatusDefault: '内蔵シンセメロディ準備OK (bgm.mp3自動連動)',
+        mp3Loaded: (name) => `読み込み完了: ${name}`,
+        mp3AutoFound: 'bgm.mp3を検出しました！MP3で再生します。',
+        startBtn: 'ライブスタート！',
+        keyHint: 'PCキーボード: A / S / D または ← / ↓ / →',
+        scoreLabel: 'SCORE',
+        comboLabel: 'COMBO',
+        liveClear: '🎉 ライブクリア！ 🎉',
+        endTitle: '最高のステージだったよ！',
+        rankLabel: 'RANK',
+        envelopeTitle: '特別なファンレターが届いたよ！',
+        envelopeFrom: 'From. サンヨルさん (상요루상)',
+        openLetterBtn: 'タップして手紙を開く ✨',
+        letterBadge: 'To. らんかちゃん',
+        letterBody:
+          'いつも明るく輝くステージを届けてくれて本当にありがとう！\nプクとポコと一緒に、毎日が笑顔でいっぱいでありますように。\nこれからもずっと応援しています。\n— サンヨルさんより♡',
+        letterSign: 'From. サンヨルさんより♡',
+        homeBtn: 'ホーム',
+        replayBtn: 'もう一度 🎤',
+        cheers: [
+          'らんか最高！',
+          'キラキラ！',
+          'プク＆ポコも応援中🐾',
+          '大好き♡',
+          '今日もかわいい！'
+        ]
+      }
+    };
+
+    // =========================================================================
+    // 3. STATE & DOM REFERENCES
+    // =========================================================================
+    let lang = 'kr';
+    let isMuted = false;
+    let isPlaying = false;
+    let gameStartTime = 0;
+    let elapsed = 0;
+    let animFrameId = null;
+
+    let score = 0;
+    let combo = 0;
+    let maxCombo = 0;
+    let perfectCount = 0;
+    let lastCheerCombo = 0;
+
+    let notes = [];
+    let particles = [];
+    let laneFlashes = [0, 0, 0];
+
+    // Audio state
+    let audioCtx = null;
+    let customAudioEl = null;
+    let customAudioUrl = null;
+    let usingMp3 = false;
+    let synthStepTimer = null;
+    let synthStep = 0;
+
+    const screenStart = document.getElementById('screen-start');
+    const screenPlay = document.getElementById('screen-play');
+    const screenEnd = document.getElementById('screen-end');
+    const stageContainer = document.getElementById('stage-container');
+    const canvas = document.getElementById('game-canvas');
+    const ctx = canvas.getContext('2d');
+    const fxLayer = document.getElementById('fx-layer');
+
+    const hudScore = document.getElementById('hud-score');
+    const hudCombo = document.getElementById('hud-combo');
+    const hudTime = document.getElementById('hud-time');
+    const progressFill = document.getElementById('progress-fill');
+    const hudSoundToggle = document.getElementById('hud-sound-toggle');
+
+    // =========================================================================
+    // 4. INITIALIZATION & ASSETS
+    // =========================================================================
+    function applyLanguage(newLang) {
+      lang = newLang;
+      const t = I18N[lang];
+      document.querySelectorAll('[data-i18n]').forEach((el) => {
+        const key = el.getAttribute('data-i18n');
+        if (t[key] && typeof t[key] === 'string') {
+          el.textContent = t[key];
+        }
+      });
+      document.getElementById('letter-body').textContent = t.letterBody;
+
+      const btnJp = document.getElementById('lang-btn-jp');
+      const btnKr = document.getElementById('lang-btn-kr');
+      const activeCls = 'px-3 py-1 rounded-full text-xs font-bold transition-all bg-gradient-to-r from-pink-500 to-yellow-400 text-purple-950 shadow';
+      const inactiveCls = 'px-3 py-1 rounded-full text-xs font-bold transition-all text-white/70';
+
+      if (lang === 'jp') {
+        btnJp.className = activeCls;
+        btnKr.className = inactiveCls;
+      } else {
+        btnKr.className = activeCls;
+        btnJp.className = inactiveCls;
+      }
+      document.getElementById('hud-lang-toggle').textContent = lang === 'jp' ? 'KR로' : 'JPへ';
+    }
+
+    function setupRankaImage() {
+      const startImg = document.getElementById('start-ranka-img');
+      const startFallback = document.getElementById('start-ranka-fallback');
+      const stageBg = document.getElementById('stage-ranka-bg');
+
+      const testImg = new Image();
+      testImg.onload = () => {
+        startImg.src = RANKA_IMG;
+        startImg.classList.remove('hidden');
+        startFallback.classList.add('hidden');
+        stageBg.src = RANKA_IMG;
+        stageBg.classList.remove('hidden');
+      };
+      testImg.onerror = () => {
+        // Keep graceful SVG/CSS fallback
+      };
+      testImg.src = RANKA_IMG;
+    }
+
+    function spawnAmbientPetals() {
+      const layer = document.getElementById('petal-layer');
+      const icons = ['🌸', '✨', '💖', '⭐'];
+      for (let i = 0; i < 14; i++) {
+        const span = document.createElement('span');
+        span.className = 'ambient-petal';
+        span.textContent = icons[i % icons.length];
+        span.style.left = `${Math.random() * 100}%`;
+        span.style.fontSize = `${10 + Math.random() * 10}px`;
+        span.style.animationDuration = `${7 + Math.random() * 8}s`;
+        span.style.animationDelay = `${Math.random() * 8}s`;
+        layer.appendChild(span);
+      }
+    }
+
+    function setupAudio() {
+      // Check if bgm.mp3 exists alongside index.html
+      fetch(BGM_FILE, { method: 'HEAD' })
+        .then((res) => {
+          if (res.ok && !customAudioUrl) {
+            customAudioEl = new Audio(BGM_FILE);
+            customAudioEl.loop = true;
+            usingMp3 = true;
+            document.getElementById('mp3-status').textContent = I18N[lang].mp3AutoFound;
+          }
+        })
+        .catch(() => {
+          // Silently use Web Audio synth fallback
+        });
+
+      document.getElementById('mp3-input').addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        if (customAudioUrl) URL.revokeObjectURL(customAudioUrl);
+        customAudioUrl = URL.createObjectURL(file);
+        customAudioEl = new Audio(customAudioUrl);
+        customAudioEl.loop = true;
+        usingMp3 = true;
+        document.getElementById('mp3-status').textContent = I18N[lang].mp3Loaded(file.name);
+      });
+    }
+
+    function ensureAudioCtx() {
+      if (!audioCtx) {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        audioCtx = new AudioContext();
+      }
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+    }
+
+    // Cheerful idol-pop built-in synth melody (Web Audio API)
+    const MELODY_HZ = [
+      523.25, 659.25, 783.99, 659.25, 880.00, 783.99, 659.25, 587.33,
+      523.25, 659.25, 783.99, 1046.50, 987.77, 880.00, 783.99, 659.25
+    ];
+    const BASS_HZ = [
+      261.63, 261.63, 220.00, 220.00, 174.61, 174.61, 196.00, 196.00
+    ];
+
+    function startSynthBgm() {
+      stopSynthBgm();
+      synthStep = 0;
+      synthStepTimer = setInterval(() => {
+        if (!isPlaying || isMuted) return;
+        ensureAudioCtx();
+        const now = audioCtx.currentTime;
+
+        // Bell melody
+        const freq = MELODY_HZ[synthStep % MELODY_HZ.length];
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(freq, now);
+        gain.gain.setValueAtTime(0.08, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + 0.26);
+
+        // Soft bass on even steps
+        if (synthStep % 2 === 0) {
+          const bFreq = BASS_HZ[Math.floor(synthStep / 2) % BASS_HZ.length];
+          const bOsc = audioCtx.createOscillator();
+          const bGain = audioCtx.createGain();
+          bOsc.type = 'sine';
+          bOsc.frequency.setValueAtTime(bFreq, now);
+          bGain.gain.setValueAtTime(0.09, now);
+          bGain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
+          bOsc.connect(bGain);
+          bGain.connect(audioCtx.destination);
+          bOsc.start(now);
+          bOsc.stop(now + 0.38);
+        }
+
+        synthStep++;
+      }, 250); // 120 BPM 8th-notes
+    }
+
+    function stopSynthBgm() {
+      if (synthStepTimer) {
+        clearInterval(synthStepTimer);
+        synthStepTimer = null;
+      }
+    }
+
+    function playHitSfx(isBonus, quality) {
+      if (isMuted) return;
+      ensureAudioCtx();
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+
+      osc.type = isBonus ? 'sine' : 'triangle';
+      const baseFreq = quality === 'PERFECT' ? 1046.5 : quality === 'GREAT' ? 880 : 659.25;
+      osc.frequency.setValueAtTime(isBonus ? baseFreq * 1.25 : baseFreq, now);
+      if (isBonus) {
+        osc.frequency.exponentialRampToValueAtTime(baseFreq * 1.6, now + 0.12);
+      }
+
+      gain.gain.setValueAtTime(0.14, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + (isBonus ? 0.22 : 0.12));
+
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + 0.24);
+    }
+
+    // =========================================================================
+    // 5. CHART GENERATION (Fun, joyful ~40s pattern)
+    // =========================================================================
+    const NOTE_ICONS = ['💖', '👑', '🌸', '✨'];
+
+    function generateChart() {
+      const list = [];
+      let t = 1.1; // small lead-in
+      let idx = 0;
+
+      while (t < GAME_DURATION - 1.2) {
+        const progress = t / GAME_DURATION;
+        const lane = Math.floor(Math.random() * 3);
+        const isDogBonus = idx % 8 === 6; // Fuku & Poko special note!
+        const icon = isDogBonus ? '🐾' : NOTE_ICONS[lane === 0 ? 0 : lane === 1 ? 1 : (idx % 2 === 0 ? 2 : 3)];
+
+        list.push({
+          time: t,
+          lane,
+          icon,
+          isDogBonus,
+          hit: false,
+          missed: false
+        });
+
+        // Occasional cheerful double note in second half
+        if (progress > 0.35 && Math.random() < 0.22) {
+          const lane2 = (lane + 1 + Math.floor(Math.random() * 2)) % 3;
+          list.push({
+            time: t,
+            lane: lane2,
+            icon: NOTE_ICONS[lane2],
+            isDogBonus: false,
+            hit: false,
+            missed: false
+          });
+        }
+
+        // Gentle pacing: faster in middle chorus, slightly calmer at start/end
+        const step = progress < 0.25 ? 0.72 : progress < 0.78 ? 0.50 : 0.62;
+        t += step + (Math.random() < 0.2 ? 0.25 : 0);
+        idx++;
+      }
+      return list;
+    }
+
+    // =========================================================================
+    // 6. CANVAS RESIZING & RENDER LOOP
+    // =========================================================================
+    function resizeCanvas() {
+      const rect = stageContainer.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.max(1, Math.floor(rect.width * dpr));
+      canvas.height = Math.max(1, Math.floor(rect.height * dpr));
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    function showScreen(target) {
+      [screenStart, screenPlay, screenEnd].forEach((s) => s.classList.remove('active'));
+      target.classList.add('active');
+      if (target === screenPlay) {
+        resizeCanvas();
+      }
+    }
+
+    function startGame() {
+      ensureAudioCtx();
+      score = 0;
+      combo = 0;
+      maxCombo = 0;
+      perfectCount = 0;
+      lastCheerCombo = 0;
+      particles = [];
+      laneFlashes = [0, 0, 0];
+      notes = generateChart();
+      elapsed = 0;
+      isPlaying = true;
+      gameStartTime = performance.now();
+
+      hudScore.textContent = '0';
+      hudCombo.textContent = '0';
+      hudTime.textContent = `${GAME_DURATION}s`;
+      progressFill.style.width = '0%';
+
+      showScreen(screenPlay);
+
+      if (usingMp3 && customAudioEl) {
+        customAudioEl.currentTime = 0;
+        customAudioEl.muted = isMuted;
+        customAudioEl.play().catch(() => startSynthBgm());
+      } else {
+        startSynthBgm();
+      }
+
+      if (animFrameId) cancelAnimationFrame(animFrameId);
+      animFrameId = requestAnimationFrame(gameLoop);
+    }
+
+    function endGame() {
+      isPlaying = false;
+      stopSynthBgm();
+      if (customAudioEl) {
+        customAudioEl.pause();
+      }
+
+      // Compute Rank
+      const totalNotes = Math.max(1, notes.length);
+      const ratio = perfectCount / totalNotes;
+      const rank = ratio >= 0.55 || score >= 18000 ? 'S' : ratio >= 0.3 ? 'A' : 'B';
+
+      document.getElementById('end-rank').textContent = rank;
+      document.getElementById('end-score').textContent = score.toLocaleString();
+      document.getElementById('end-combo').textContent = maxCombo;
+      document.getElementById('end-perfect').textContent = perfectCount;
+
+      // Reset Envelope state
+      document.getElementById('envelope-btn').classList.remove('hidden');
+      document.getElementById('letter-card').classList.add('hidden');
+
+      showScreen(screenEnd);
+      launchConfetti();
+    }
+
+    function gameLoop(now) {
+      if (!isPlaying) return;
+      elapsed = (now - gameStartTime) / 1000;
+
+      const remaining = Math.max(0, GAME_DURATION - elapsed);
+      hudTime.textContent = `${Math.ceil(remaining)}s`;
+      progressFill.style.width = `${Math.min(100, (elapsed / GAME_DURATION) * 100)}%`;
+
+      // Mark missed notes
+      for (const n of notes) {
+        if (!n.hit && !n.missed && elapsed - n.time > 0.24) {
+          n.missed = true;
+          combo = 0;
+          hudCombo.textContent = '0';
+          spawnJudgment('MISS', '#fda4af');
+        }
+      }
+
+      drawStage();
+
+      if (elapsed >= GAME_DURATION) {
+        endGame();
+        return;
+      }
+      animFrameId = requestAnimationFrame(gameLoop);
+    }
+
+    function drawStage() {
+      const w = stageContainer.clientWidth;
+      const h = stageContainer.clientHeight;
+      const laneW = w / 3;
+      const judgeY = h - 42;
+      const travelTime = 1.65; // seconds from top to judgment line
+
+      ctx.clearRect(0, 0, w, h);
+
+      // Draw Lane Backgrounds & Flashes
+      const laneColors = ['rgba(255,105,180,', 'rgba(255,213,79,', 'rgba(179,136,255,'];
+      for (let i = 0; i < 3; i++) {
+        ctx.fillStyle = `${laneColors[i]}${0.06 + laneFlashes[i] * 0.26})`;
+        ctx.fillRect(i * laneW, 0, laneW, h);
+
+        // Subtle lane divider
+        if (i > 0) {
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.14)';
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.moveTo(i * laneW, 0);
+          ctx.lineTo(i * laneW, h);
+          ctx.stroke();
+        }
+        laneFlashes[i] = Math.max(0, laneFlashes[i] - 0.08);
+      }
+
+      // Draw Glowing Judgment Line
+      ctx.save();
+      ctx.shadowColor = '#ff69b4';
+      ctx.shadowBlur = 16;
+      const grad = ctx.createLinearGradient(0, judgeY, w, judgeY);
+      grad.addColorStop(0, '#ff80ab');
+      grad.addColorStop(0.5, '#ffd54f');
+      grad.addColorStop(1, '#b388ff');
+      ctx.strokeStyle = grad;
+      ctx.lineWidth = 5;
+      ctx.beginPath();
+      ctx.moveTo(10, judgeY);
+      ctx.lineTo(w - 10, judgeY);
+      ctx.stroke();
+      ctx.restore();
+
+      // Target rings on judgment line
+      for (let i = 0; i < 3; i++) {
+        const cx = i * laneW + laneW / 2;
+        ctx.beginPath();
+        ctx.arc(cx, judgeY, 24, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.10)';
+        ctx.fill();
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.55)';
+        ctx.stroke();
+      }
+
+      // Draw Falling Notes
+      for (const n of notes) {
+        if (n.hit || n.missed) continue;
+        const dt = n.time - elapsed;
+        if (dt > travelTime || dt < -0.25) continue;
+
+        const progress = 1 - dt / travelTime;
+        const y = progress * judgeY;
+        const x = n.lane * laneW + laneW / 2;
+        const r = n.isDogBonus ? 28 : 24;
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(x, y, r, 0, Math.PI * 2);
+        if (n.isDogBonus) {
+          ctx.fillStyle = 'rgba(255, 213, 79, 0.92)';
+          ctx.shadowColor = '#ffd54f';
+          ctx.shadowBlur = 18;
+        } else if (n.lane === 0) {
+          ctx.fillStyle = 'rgba(255, 105, 180, 0.85)';
+          ctx.shadowColor = '#ff69b4';
+          ctx.shadowBlur = 12;
+        } else if (n.lane === 1) {
+          ctx.fillStyle = 'rgba(255, 200, 60, 0.88)';
+          ctx.shadowColor = '#ffd54f';
+          ctx.shadowBlur = 12;
+        } else {
+          ctx.fillStyle = 'rgba(179, 136, 255, 0.88)';
+          ctx.shadowColor = '#b388ff';
+          ctx.shadowBlur = 12;
+        }
+        ctx.fill();
+        ctx.lineWidth = n.isDogBonus ? 3 : 2;
+        ctx.strokeStyle = n.isDogBonus ? '#fff8e1' : 'rgba(255,255,255,0.9)';
+        ctx.stroke();
+        ctx.restore();
+
+        ctx.font = n.isDogBonus ? '26px sans-serif' : '22px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(n.icon, x, y + 1);
+      }
+
+      // Draw Hit Burst Particles
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        p.life -= 0.04;
+        if (p.life <= 0) {
+          particles.splice(i, 1);
+          continue;
+        }
+        ctx.save();
+        ctx.globalAlpha = p.life;
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.size * p.life, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+    }
+
+    // =========================================================================
+    // 7. INPUT HANDLING & FEEDBACK
+    // =========================================================================
+    function handleLaneHit(lane) {
+      if (!isPlaying) return;
+      laneFlashes[lane] = 1;
+
+      const pad = document.querySelector(`.hit-pad[data-lane="${lane}"]`);
+      if (pad) {
+        pad.classList.add('pressed');
+        setTimeout(() => pad.classList.remove('pressed'), 90);
+      }
+
+      // Find closest unhit note in this lane
+      let bestNote = null;
+      let bestDiff = Infinity;
+      for (const n of notes) {
+        if (n.hit || n.missed || n.lane !== lane) continue;
+        const diff = Math.abs(n.time - elapsed);
+        if (diff < bestDiff) {
+          bestDiff = diff;
+          bestNote = n;
+        }
+      }
+
+      if (bestNote && bestDiff <= 0.24) {
+        bestNote.hit = true;
+        let quality = 'GOOD';
+        let pts = 150;
+        let color = '#93c5fd';
+
+        if (bestDiff <= 0.095) {
+          quality = 'PERFECT';
+          pts = 350;
+          color = '#fde047';
+          perfectCount++;
+        } else if (bestDiff <= 0.16) {
+          quality = 'GREAT';
+          pts = 250;
+          color = '#f9a8d4';
+        }
+
+        if (bestNote.isDogBonus) {
+          pts += 200;
+        }
+
+        combo++;
+        if (combo > maxCombo) maxCombo = combo;
+        score += pts + Math.min(combo * 10, 200);
+
+        hudScore.textContent = score.toLocaleString();
+        hudCombo.textContent = combo;
+
+        playHitSfx(bestNote.isDogBonus, quality);
+        spawnParticles(lane, bestNote.isDogBonus ? '#ffd54f' : color);
+        spawnJudgment(bestNote.isDogBonus ? `🐾 ${quality}!` : quality, color);
+
+        // Trigger cheerful idol pop-up message every 6 combos
+        if (combo > 0 && combo % 6 === 0 && combo !== lastCheerCombo) {
+          lastCheerCombo = combo;
+          spawnCheer();
+        }
+      }
+    }
+
+    function spawnParticles(lane, color) {
+      const w = stageContainer.clientWidth;
+      const h = stageContainer.clientHeight;
+      const cx = lane * (w / 3) + (w / 6);
+      const cy = h - 42;
+
+      for (let i = 0; i < 12; i++) {
+        const angle = Math.random() * Math.PI * 2;
+        const speed = 2.2 + Math.random() * 4.2;
+        particles.push({
+          x: cx,
+          y: cy,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed - 1.5,
+          size: 4 + Math.random() * 4,
+          color,
+          life: 1
+        });
+      }
+    }
+
+    function spawnJudgment(text, color) {
+      const el = document.createElement('div');
+      el.className = 'judge-text text-xl font-black tracking-wide';
+      el.style.color = color;
+      el.style.textShadow = '0 2px 10px rgba(0,0,0,0.65)';
+      el.textContent = text;
+      fxLayer.appendChild(el);
+      setTimeout(() => el.remove(), 500);
+    }
+
+    function spawnCheer() {
+      const cheers = I18N[lang].cheers;
+      const msg = cheers[Math.floor(Math.random() * cheers.length)];
+      const el = document.createElement('div');
+      el.className = 'cheer-toast px-4 py-1.5 rounded-full bg-gradient-to-r from-pink-500/90 to-purple-600/90 border border-yellow-300 text-yellow-100 font-black text-sm shadow-lg font-jp';
+      el.textContent = msg;
+      fxLayer.appendChild(el);
+      setTimeout(() => el.remove(), 1200);
+    }
+
+    // =========================================================================
+    // 8. CONFETTI ON ENDING SCREEN
+    // =========================================================================
+    function launchConfetti() {
+      const c = document.getElementById('confetti-canvas');
+      const cctx = c.getContext('2d');
+      c.width = screenEnd.clientWidth;
+      c.height = screenEnd.clientHeight;
+
+      const colors = ['#ff69b4', '#ffd54f', '#b388ff', '#ffffff', '#ff9ec9'];
+      const items = Array.from({ length: 42 }, () => ({
+        x: Math.random() * c.width,
+        y: Math.random() * -c.height,
+        w: 6 + Math.random() * 6,
+        h: 4 + Math.random() * 4,
+        vy: 1.8 + Math.random() * 2.5,
+        vx: (Math.random() - 0.5) * 1.4,
+        rot: Math.random() * 360,
+        color: colors[Math.floor(Math.random() * colors.length)]
+      }));
+
+      let frames = 0;
+      function tick() {
+        if (!screenEnd.classList.contains('active') || frames > 360) return;
+        cctx.clearRect(0, 0, c.width, c.height);
+        for (const it of items) {
+          it.x += it.vx;
+          it.y += it.vy;
+          it.rot += 4;
+          if (it.y > c.height + 20) {
+            it.y = -15;
+            it.x = Math.random() * c.width;
+          }
+          cctx.save();
+          cctx.translate(it.x, it.y);
+          cctx.rotate((it.rot * Math.PI) / 180);
+          cctx.fillStyle = it.color;
+          cctx.fillRect(-it.w / 2, -it.h / 2, it.w, it.h);
+          cctx.restore();
+        }
+        frames++;
+        requestAnimationFrame(tick);
+      }
+      tick();
+    }
+
+    // =========================================================================
+    // 9. EVENT LISTENERS
+    // =========================================================================
+    document.getElementById('lang-btn-jp').addEventListener('click', () => applyLanguage('jp'));
+    document.getElementById('lang-btn-kr').addEventListener('click', () => applyLanguage('kr'));
+    document.getElementById('hud-lang-toggle').addEventListener('click', () => {
+      applyLanguage(lang === 'jp' ? 'kr' : 'jp');
+    });
+
+    hudSoundToggle.addEventListener('click', () => {
+      isMuted = !isMuted;
+      hudSoundToggle.textContent = isMuted ? '🔇' : '🔊';
+      if (customAudioEl) customAudioEl.muted = isMuted;
+    });
+
+    document.getElementById('btn-start').addEventListener('click', startGame);
+    document.getElementById('btn-replay').addEventListener('click', startGame);
+    document.getElementById('btn-home').addEventListener('click', () => {
+      isPlaying = false;
+      stopSynthBgm();
+      if (customAudioEl) customAudioEl.pause();
+      showScreen(screenStart);
+    });
+
+    document.getElementById('envelope-btn').addEventListener('click', () => {
+      document.getElementById('envelope-btn').classList.add('hidden');
+      document.getElementById('letter-card').classList.remove('hidden');
+      playHitSfx(true, 'PERFECT');
+    });
+
+    // Touch & Mouse on 3-lane pads
+    document.querySelectorAll('.hit-pad').forEach((btn) => {
+      const lane = Number(btn.getAttribute('data-lane'));
+      btn.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        handleLaneHit(lane);
+      });
+    });
+
+    // Keyboard controls
+    window.addEventListener('keydown', (e) => {
+      if (!isPlaying || e.repeat) return;
+      const key = e.key.toLowerCase();
+      if (key === 'a' || key === 'arrowleft') handleLaneHit(0);
+      else if (key === 's' || key === 'arrowdown') handleLaneHit(1);
+      else if (key === 'd' || key === 'arrowright') handleLaneHit(2);
+    });
+
+    window.addEventListener('resize', () => {
+      if (isPlaying) resizeCanvas();
+    });
+
+    // Boot
+    window.addEventListener('load', () => {
+      applyLanguage('kr');
+      setupRankaImage();
+      spawnAmbientPetals();
+      setupAudio();
+    });
+  </script>
+</body>
+</html>
