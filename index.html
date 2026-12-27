@@ -1,1272 +1,798 @@
 <!DOCTYPE html>
-<html lang="ko">
+<html lang="ja">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>令和のらんか♡ リズムライブ</title>
-  <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;600;700;900&family=Pretendard:wght@400;600;700;900&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@500;700;900&family=Noto+Sans+KR:wght@500;700;900&display=swap" rel="stylesheet" />
   <style>
-    :root {
-      --bg-deep: #1a0b2e;
-      --bg-mid: #2d1458;
-      --accent-pink: #ff69b4;
-      --accent-gold: #ffd54f;
-      --accent-purple: #b388ff;
-      --lane-0: rgba(255, 105, 180, 0.22);
-      --lane-1: rgba(255, 213, 79, 0.22);
-      --lane-2: rgba(179, 136, 255, 0.22);
-    }
-
-    * {
-      box-sizing: border-box;
-      -webkit-tap-highlight-color: transparent;
-      user-select: none;
-      -webkit-user-select: none;
-    }
-
-    body {
-      margin: 0;
-      padding: 0;
-      min-height: 100dvh;
-      background: radial-gradient(circle at 50% 20%, #3d1c73 0%, #1a0b2e 65%, #0e051a 100%);
-      color: #ffffff;
-      font-family: 'Pretendard', 'Noto Sans JP', -apple-system, BlinkMacSystemFont, sans-serif;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      overflow: hidden;
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; }
+    html, body {
+      margin: 0; padding: 0; width: 100%; height: 100dvh; overflow: hidden;
+      background: #1b0c2e; color: #fff;
+      font-family: 'Noto Sans JP', 'Noto Sans KR', sans-serif;
       touch-action: manipulation;
     }
 
-    .font-jp {
-      font-family: 'Noto Sans JP', 'Pretendard', sans-serif;
-    }
-
-    /* Mobile-first App Frame */
-    .app-frame {
-      position: relative;
-      width: 100%;
-      max-width: 430px;
-      height: 100dvh;
-      max-height: 920px;
+    /* Animated Stage Background */
+    .stage-bg {
+      position: fixed; inset: 0; z-index: 0;
+      background: radial-gradient(circle at 50% 20%, #5b288f 0%, #2a1046 52%, #130622 100%);
       overflow: hidden;
-      display: flex;
-      flex-direction: column;
-      background: linear-gradient(180deg, rgba(45, 20, 88, 0.92) 0%, rgba(22, 9, 43, 0.97) 100%);
-      box-shadow: 0 0 40px rgba(179, 136, 255, 0.28);
     }
-
-    @media (min-width: 460px) {
-      .app-frame {
-        height: 96dvh;
-        border-radius: 28px;
-        border: 2px solid rgba(255, 213, 79, 0.35);
-      }
-    }
-
-    /* Animated Stage Spotlights */
     .spotlight {
-      position: absolute;
-      top: -20%;
-      width: 160px;
-      height: 120%;
-      pointer-events: none;
-      opacity: 0.24;
-      transform-origin: top center;
-      filter: blur(18px);
-      z-index: 1;
+      position: absolute; top: -20%; width: 55%; height: 120%;
+      background: linear-gradient(180deg, rgba(255, 232, 138, 0.22) 0%, rgba(255, 130, 220, 0.06) 60%, transparent 100%);
+      transform-origin: top center; filter: blur(18px); pointer-events: none;
     }
-    .spotlight-left {
-      left: 5%;
-      background: linear-gradient(180deg, rgba(255, 105, 180, 0.85) 0%, rgba(255, 105, 180, 0) 75%);
-      animation: swayLeft 5.5s ease-in-out infinite alternate;
-    }
-    .spotlight-right {
-      right: 5%;
-      background: linear-gradient(180deg, rgba(255, 213, 79, 0.8) 0%, rgba(255, 213, 79, 0) 75%);
-      animation: swayRight 6.2s ease-in-out infinite alternate;
-    }
-    .spotlight-center {
-      left: 50%;
-      margin-left: -90px;
-      width: 180px;
-      background: linear-gradient(180deg, rgba(179, 136, 255, 0.65) 0%, rgba(179, 136, 255, 0) 70%);
-      opacity: 0.18;
+    .spotlight.left { left: -10%; animation: swayLeft 5s ease-in-out infinite alternate; }
+    .spotlight.right { right: -10%; animation: swayRight 5.5s ease-in-out infinite alternate; }
+    @keyframes swayLeft { from { transform: rotate(-18deg); } to { transform: rotate(12deg); } }
+    @keyframes swayRight { from { transform: rotate(18deg); } to { transform: rotate(-12deg); } }
+
+    .app {
+      position: relative; z-index: 2; width: 100%; max-width: 460px; height: 100dvh;
+      margin: 0 auto; display: flex; flex-direction: column; overflow: hidden;
     }
 
-    @keyframes swayLeft {
-      0% { transform: rotate(-18deg); }
-      100% { transform: rotate(12deg); }
+    /* Top Language Toggle */
+    .lang-bar {
+      position: absolute; top: 12px; right: 12px; z-index: 50;
+      display: flex; gap: 4px; background: rgba(20, 6, 38, 0.65);
+      border: 1px solid rgba(255, 222, 122, 0.45); border-radius: 999px; padding: 3px;
+      backdrop-filter: blur(8px);
     }
-    @keyframes swayRight {
-      0% { transform: rotate(18deg); }
-      100% { transform: rotate(-12deg); }
+    .lang-btn {
+      border: none; background: transparent; color: #e2d4f5;
+      font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 999px; cursor: pointer;
     }
-
-    /* Ambient floating petals & stars */
-    .petal-layer {
-      position: absolute;
-      inset: 0;
-      pointer-events: none;
-      overflow: hidden;
-      z-index: 2;
-    }
-    .ambient-petal {
-      position: absolute;
-      top: -10%;
-      opacity: 0.7;
-      animation: driftDown linear infinite;
-    }
-    @keyframes driftDown {
-      0% { transform: translateY(-5vh) translateX(0) rotate(0deg); opacity: 0; }
-      15% { opacity: 0.85; }
-      85% { opacity: 0.85; }
-      100% { transform: translateY(110vh) translateX(35px) rotate(360deg); opacity: 0; }
+    .lang-btn.active {
+      background: linear-gradient(135deg, #ffe066, #ff99cc); color: #2b0b42;
     }
 
-    /* Screen Management */
-    .screen {
-      position: relative;
-      z-index: 10;
-      display: none;
-      flex-direction: column;
-      width: 100%;
-      height: 100%;
+    /* Screens */
+    .screen { display: none; flex-direction: column; width: 100%; height: 100%; position: relative; }
+    .screen.active { display: flex; }
+
+    /* ===== START SCREEN ===== */
+    #startScreen {
+      justify-content: space-between; align-items: center;
+      padding: 52px 20px 26px; text-align: center;
     }
-    .screen.active {
-      display: flex;
-      animation: screenFade 0.35s ease-out;
+    .hero-badge {
+      display: inline-block; padding: 4px 14px; border-radius: 999px;
+      background: rgba(255, 224, 102, 0.18); border: 1px solid rgba(255, 224, 102, 0.55);
+      color: #ffe885; font-size: 12px; font-weight: 700; letter-spacing: 0.05em;
     }
-    @keyframes screenFade {
-      from { opacity: 0; transform: translateY(8px); }
-      to { opacity: 1; transform: translateY(0); }
+    .hero-title {
+      font-size: 28px; font-weight: 900; margin: 8px 0 4px;
+      background: linear-gradient(90deg, #fff6b7, #ffc2e2, #ffe066);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      text-shadow: 0 2px 14px rgba(255, 160, 220, 0.35);
+    }
+    .hero-sub { font-size: 13px; color: #e8d8ff; opacity: 0.9; margin: 0; }
+
+    .char-preview-wrap {
+      position: relative; width: 210px; height: 260px; margin: 10px auto;
+      border-radius: 24px; padding: 5px;
+      background: linear-gradient(135deg, #ffe066, #ff85c0, #b366ff);
+      box-shadow: 0 0 32px rgba(255, 133, 192, 0.45);
+    }
+    .char-preview-wrap img {
+      width: 100%; height: 100%; object-fit: cover; border-radius: 20px; display: block;
+      background: #2a1046;
+    }
+    .char-preview-tag {
+      position: absolute; bottom: -10px; left: 50%; transform: translateX(-50%);
+      background: #2a1046; border: 1.5px solid #ffe066; color: #ffe066;
+      font-size: 11px; font-weight: 700; padding: 3px 12px; border-radius: 999px; white-space: nowrap;
     }
 
-    /* Glowing Titles & Cards */
-    .glow-title {
-      text-shadow: 0 0 14px rgba(255, 105, 180, 0.85), 0 0 28px rgba(255, 213, 79, 0.45);
+    .audio-picker {
+      display: flex; flex-direction: column; align-items: center; gap: 6px; margin-bottom: 6px;
     }
-    .gold-border {
-      border: 1.5px solid rgba(255, 213, 79, 0.55);
-      box-shadow: 0 0 18px rgba(255, 213, 79, 0.2), inset 0 0 14px rgba(255, 105, 180, 0.15);
+    .audio-label {
+      font-size: 11px; color: #d8c2f8; background: rgba(255,255,255,0.08);
+      border: 1px dashed rgba(255,224,102,0.5); padding: 6px 14px; border-radius: 999px;
+      cursor: pointer; transition: background 0.2s;
+    }
+    .audio-label:hover { background: rgba(255,255,255,0.16); }
+    #bgmInput { display: none; }
+    #bgmStatus { font-size: 11px; color: #ffe066; min-height: 15px; }
+
+    .btn-start {
+      width: 100%; max-width: 300px; padding: 15px 0; border: none; border-radius: 999px;
+      background: linear-gradient(90deg, #ffe066, #ff85c0); color: #2b0b42;
+      font-size: 18px; font-weight: 900; cursor: pointer;
+      box-shadow: 0 6px 0 #b84b86, 0 10px 26px rgba(255, 133, 192, 0.5);
+      transition: transform 0.1s;
+    }
+    .btn-start:active { transform: translateY(3px); box-shadow: 0 3px 0 #b84b86; }
+
+    /* ===== GAME SCREEN ===== */
+    #gameScreen { overflow: hidden; }
+
+    .hud {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 12px 14px 6px; z-index: 20;
+    }
+    .hud-box {
+      background: rgba(20, 6, 38, 0.65); border: 1px solid rgba(255, 224, 102, 0.4);
+      border-radius: 14px; padding: 5px 12px; min-width: 72px; text-align: center;
+      backdrop-filter: blur(6px);
+    }
+    .hud-label { font-size: 9px; color: #e2d4f5; font-weight: 700; letter-spacing: 0.04em; }
+    .hud-val { font-size: 16px; font-weight: 900; color: #ffe066; line-height: 1.2; }
+    .progress-wrap {
+      margin: 0 14px 6px; height: 6px; border-radius: 999px;
+      background: rgba(255,255,255,0.16); overflow: hidden; z-index: 20;
+    }
+    .progress-bar {
+      height: 100%; width: 0%;
+      background: linear-gradient(90deg, #ffe066, #ff85c0);
+      transition: width 0.1s linear;
     }
 
-    /* Ranka Portrait Card */
-    .portrait-ring {
-      position: relative;
-      border-radius: 9999px;
-      padding: 4px;
-      background: linear-gradient(135deg, #ffd54f, #ff69b4, #b388ff);
-      box-shadow: 0 0 26px rgba(255, 105, 180, 0.45), 0 0 42px rgba(255, 213, 79, 0.25);
+    /* Dancing GIF Stage Backdrop inside Game */
+    .stage-area {
+      position: relative; flex: 1; display: flex; flex-direction: column; overflow: hidden;
+    }
+    .dance-backdrop {
+      position: absolute; inset: 0; display: flex; justify-content: center; align-items: center;
+      pointer-events: none; z-index: 1; overflow: hidden;
+    }
+    .dance-gif {
+      height: 92%; max-width: 96%; object-fit: contain; border-radius: 24px;
+      opacity: 0.92;
+      filter: drop-shadow(0 0 24px rgba(255, 180, 230, 0.45));
+      transition: transform 0.08s ease-out;
+    }
+    .dance-gif.bounce {
+      transform: scale(1.06) translateY(-4px);
+    }
+    .stage-vignette {
+      position: absolute; inset: 0; z-index: 2; pointer-events: none;
+      background: linear-gradient(180deg, rgba(20,6,38,0.25) 0%, rgba(20,6,38,0.18) 55%, rgba(16,4,30,0.82) 100%);
     }
 
-    /* Buttons */
-    .btn-live {
-      background: linear-gradient(90deg, #ff5ca8 0%, #ffb74d 50%, #a875ff 100%);
-      background-size: 200% auto;
-      box-shadow: 0 6px 0 #7b1fa2, 0 10px 24px rgba(255, 105, 180, 0.4);
-      transition: transform 0.12s ease, box-shadow 0.12s ease, background-position 0.4s ease;
+    /* Floating Cheer / Judge Text */
+    #judgeText {
+      position: absolute; top: 34%; left: 50%; transform: translateX(-50%);
+      z-index: 25; text-align: center; pointer-events: none; opacity: 0;
+      transition: opacity 0.15s;
     }
-    .btn-live:hover {
-      background-position: right center;
+    #judgeText .j-main {
+      font-size: 28px; font-weight: 900; color: #ffe066;
+      text-shadow: 0 2px 10px rgba(0,0,0,0.8), 0 0 18px #ff85c0;
     }
-    .btn-live:active {
-      transform: translateY(4px);
-      box-shadow: 0 2px 0 #7b1fa2, 0 4px 12px rgba(255, 105, 180, 0.35);
-    }
-
-    /* Rhythm Stage */
-    #game-canvas {
-      display: block;
-      width: 100%;
-      height: 100%;
+    #judgeText .j-sub {
+      font-size: 13px; font-weight: 700; color: #fff;
+      background: rgba(255, 105, 180, 0.78); padding: 2px 10px; border-radius: 999px;
+      display: inline-block; margin-top: 2px;
     }
 
-    .hit-pad {
-      transition: transform 0.08s ease, box-shadow 0.08s ease, filter 0.08s ease;
+    /* 3-Lane Rhythm Field */
+    .lanes-wrap {
+      position: relative; z-index: 10; flex: 1; display: grid; grid-template-columns: repeat(3, 1fr);
+      width: 100%; padding: 0 10px;
     }
-    .hit-pad.pressed {
-      transform: scale(0.93) translateY(3px);
-      filter: brightness(1.35);
+    .lane {
+      position: relative; border-left: 1px solid rgba(255,255,255,0.14);
+      border-right: 1px solid rgba(255,255,255,0.14); overflow: hidden;
     }
-    .hit-pad-0 {
-      background: linear-gradient(180deg, rgba(255, 105, 180, 0.55) 0%, rgba(160, 42, 114, 0.85) 100%);
-      border: 2px solid #ff9ec9;
-      box-shadow: 0 4px 0 #7c1c57, 0 0 18px rgba(255, 105, 180, 0.4);
+    .lane-flash {
+      position: absolute; inset: 0;
+      background: linear-gradient(0deg, rgba(255, 224, 102, 0.35), transparent 60%);
+      opacity: 0; transition: opacity 0.12s; pointer-events: none;
     }
-    .hit-pad-1 {
-      background: linear-gradient(180deg, rgba(255, 213, 79, 0.65) 0%, rgba(196, 128, 12, 0.9) 100%);
-      border: 2px solid #ffe891;
-      box-shadow: 0 4px 0 #7c5106, 0 0 18px rgba(255, 213, 79, 0.45);
+    .lane-flash.active { opacity: 1; }
+
+    .note {
+      position: absolute; left: 50%; transform: translateX(-50%);
+      width: 58px; height: 58px; border-radius: 50%;
+      display: flex; justify-content: center; align-items: center;
+      font-size: 26px; font-weight: 900;
+      box-shadow: 0 0 16px rgba(255, 133, 192, 0.7);
+      border: 2.5px solid #fff;
+      will-change: top;
     }
-    .hit-pad-2 {
-      background: linear-gradient(180deg, rgba(179, 136, 255, 0.6) 0%, rgba(89, 52, 168, 0.9) 100%);
-      border: 2px solid #d5bdff;
-      box-shadow: 0 4px 0 #3f1f85, 0 0 18px rgba(179, 136, 255, 0.4);
+    .note.n-heart { background: linear-gradient(135deg, #ff7eb3, #ff2e88); }
+    .note.n-star  { background: linear-gradient(135deg, #ffe066, #ff9f1c); }
+    .note.n-crown { background: linear-gradient(135deg, #d896ff, #8c2bff); }
+    .note.n-paw   {
+      background: linear-gradient(135deg, #fff6a8, #ffd000);
+      border-color: #ff69b4; box-shadow: 0 0 22px #ffe066;
     }
 
-    /* Cheer Popup */
-    .cheer-toast {
-      position: absolute;
-      left: 50%;
-      top: 22%;
-      transform: translateX(-50%);
-      pointer-events: none;
-      z-index: 25;
-      white-space: nowrap;
-      animation: cheerPop 1.15s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    /* Hit Line & Touch Buttons */
+    .hit-zone {
+      position: relative; z-index: 20; padding: 0 10px 18px;
+      background: linear-gradient(0deg, rgba(19,6,34,0.92), rgba(19,6,34,0.2));
     }
-    @keyframes cheerPop {
-      0% { opacity: 0; transform: translateX(-50%) scale(0.7) translateY(12px); }
-      20% { opacity: 1; transform: translateX(-50%) scale(1.08) translateY(-4px); }
-      80% { opacity: 1; transform: translateX(-50%) scale(1) translateY(-10px); }
-      100% { opacity: 0; transform: translateX(-50%) scale(0.95) translateY(-28px); }
+    .hit-line {
+      height: 4px; width: 100%; border-radius: 999px; margin-bottom: 10px;
+      background: linear-gradient(90deg, #ff85c0, #ffe066, #ff85c0);
+      box-shadow: 0 0 14px #ffe066;
     }
-
-    /* Judgment Popup */
-    .judge-text {
-      position: absolute;
-      left: 50%;
-      bottom: 138px;
-      transform: translateX(-50%);
-      pointer-events: none;
-      z-index: 22;
-      animation: judgePop 0.48s ease-out forwards;
+    .pad-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
     }
-    @keyframes judgePop {
-      0% { opacity: 0; transform: translateX(-50%) scale(0.75) translateY(6px); }
-      30% { opacity: 1; transform: translateX(-50%) scale(1.12) translateY(-2px); }
-      100% { opacity: 0; transform: translateX(-50%) scale(1) translateY(-14px); }
+    .pad-btn {
+      height: 68px; border-radius: 18px;
+      border: 2px solid rgba(255, 224, 102, 0.65);
+      background: rgba(58, 22, 99, 0.78);
+      color: #fff; font-size: 26px; font-weight: 900;
+      display: flex; flex-direction: column; justify-content: center; align-items: center;
+      cursor: pointer; backdrop-filter: blur(6px);
+      box-shadow: 0 4px 0 rgba(255, 133, 192, 0.45);
+      transition: transform 0.06s, background 0.06s;
+    }
+    .pad-btn span.key-hint { font-size: 10px; color: #ffe066; font-weight: 700; margin-top: 1px; }
+    .pad-btn:active, .pad-btn.pressed {
+      transform: translateY(3px) scale(0.97);
+      background: linear-gradient(135deg, #ffe066, #ff85c0);
+      color: #2b0b42;
     }
 
-    /* Ending Envelope Animation */
-    .envelope-card {
-      background: linear-gradient(145deg, #fff8fb 0%, #fff3d6 100%);
-      color: #3a1a4e;
-      border: 2px solid #ffd54f;
-      box-shadow: 0 12px 32px rgba(255, 105, 180, 0.35), 0 0 24px rgba(255, 213, 79, 0.4);
-      animation: floatSoft 3.2s ease-in-out infinite;
+    /* Particles */
+    .particle {
+      position: fixed; pointer-events: none; z-index: 40; font-size: 18px;
+      animation: burst 0.65s ease-out forwards;
     }
-    @keyframes floatSoft {
-      0%, 100% { transform: translateY(0px); }
-      50% { transform: translateY(-6px); }
+    @keyframes burst {
+      0% { opacity: 1; transform: translate(0, 0) scale(1); }
+      100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(0.4); }
     }
-    .letter-open {
-      animation: letterReveal 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+
+    /* ===== RESULT SCREEN ===== */
+    #resultScreen {
+      justify-content: center; align-items: center; padding: 20px; text-align: center; gap: 14px;
     }
-    @keyframes letterReveal {
-      from { opacity: 0; transform: scale(0.9) translateY(16px); }
-      to { opacity: 1; transform: scale(1) translateY(0); }
+    .result-card {
+      width: 100%; background: rgba(28, 9, 48, 0.88);
+      border: 2px solid #ffe066; border-radius: 26px; padding: 20px 18px;
+      box-shadow: 0 0 36px rgba(255, 133, 192, 0.4);
+      backdrop-filter: blur(10px);
+    }
+    .result-rank {
+      font-size: 46px; font-weight: 900; line-height: 1;
+      background: linear-gradient(180deg, #fff6b7, #ff99cc);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      margin: 4px 0;
+    }
+    .stats-row {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 14px 0;
+    }
+    .stat-box {
+      background: rgba(255,255,255,0.08); border-radius: 14px; padding: 8px 4px;
+    }
+    .stat-box .s-k { font-size: 10px; color: #dfc9ff; }
+    .stat-box .s-v { font-size: 18px; font-weight: 900; color: #ffe066; }
+
+    .letter-box {
+      text-align: left; background: #fff9f0; color: #3b1d4a;
+      border-radius: 18px; padding: 14px 16px; margin-top: 10px;
+      border: 2px solid #ffb3d9; box-shadow: inset 0 0 12px rgba(255, 182, 217, 0.35);
+      max-height: 220px; overflow-y: auto;
+    }
+    .letter-title { font-size: 13px; font-weight: 900; color: #c2185b; margin-bottom: 6px; }
+    .letter-body { font-size: 13px; line-height: 1.65; white-space: pre-line; margin: 0; }
+    .letter-from { text-align: right; font-size: 12px; font-weight: 900; color: #6a1b9a; margin-top: 8px; }
+
+    .btn-retry {
+      width: 100%; padding: 13px 0; border: none; border-radius: 999px; margin-top: 14px;
+      background: linear-gradient(90deg, #ffe066, #ff85c0); color: #2b0b42;
+      font-size: 16px; font-weight: 900; cursor: pointer;
+      box-shadow: 0 4px 0 #b84b86;
     }
   </style>
 </head>
 <body>
-  <div class="app-frame" id="app">
-    <!-- Stage Background Effects -->
-    <div class="spotlight spotlight-left"></div>
-    <div class="spotlight spotlight-center"></div>
-    <div class="spotlight spotlight-right"></div>
-    <div class="petal-layer" id="petal-layer"></div>
+  <div class="stage-bg">
+    <div class="spotlight left"></div>
+    <div class="spotlight right"></div>
+  </div>
 
-    <!-- ==================== START SCREEN ==================== -->
-    <section id="screen-start" class="screen active justify-between px-5 py-6 overflow-y-auto">
-      <!-- Top Bar: Language Toggle -->
-      <div class="flex items-center justify-between">
-        <span class="text-xs font-semibold tracking-wider text-yellow-200/90 bg-white/10 px-3 py-1 rounded-full border border-yellow-300/30">
-          👑 Special Stage
-        </span>
-        <div class="flex bg-black/35 p-1 rounded-full border border-white/20">
-          <button id="lang-btn-jp" class="px-3 py-1 rounded-full text-xs font-bold transition-all text-white/70">日本語</button>
-          <button id="lang-btn-kr" class="px-3 py-1 rounded-full text-xs font-bold transition-all bg-gradient-to-r from-pink-500 to-yellow-400 text-purple-950 shadow">한국어</button>
-        </div>
+  <div class="app">
+    <!-- Language Switcher -->
+    <div class="lang-bar">
+      <button type="button" class="lang-btn active" data-lang="ja">JP</button>
+      <button type="button" class="lang-btn" data-lang="ko">KR</button>
+    </div>
+
+    <!-- 1. START SCREEN -->
+    <section id="startScreen" class="screen active">
+      <div>
+        <div class="hero-badge" id="tBadge">SPECIAL RHYTHM LIVE</div>
+        <h1 class="hero-title" id="tTitle">令和のらんか♡</h1>
+        <p class="hero-sub" id="tSub">プク＆ポコと一緒の応援リズムゲーム！</p>
       </div>
 
-      <!-- Center Hero: Title + Ranka Portrait -->
-      <div class="flex flex-col items-center text-center my-auto py-3">
-        <div class="portrait-ring w-36 h-36 sm:w-40 sm:h-40 mb-4 overflow-hidden bg-purple-950 flex items-center justify-center">
-          <img id="start-ranka-img" alt="Ranka" class="w-full h-full object-cover rounded-full hidden" />
-          <div id="start-ranka-fallback" class="w-full h-full rounded-full bg-gradient-to-b from-purple-700 via-pink-500/70 to-amber-300/70 flex flex-col items-center justify-center relative">
-            <span class="text-4xl drop-shadow">👑</span>
-            <span class="text-5xl -mt-1 drop-shadow">🎤</span>
-            <span class="text-[11px] font-bold tracking-widest text-yellow-100 mt-1">RANKA ♡</span>
-          </div>
-        </div>
-
-        <p class="text-xs font-bold tracking-widest text-pink-200 uppercase mb-1" data-i18n="subtitle">
-          For Our Shining Idol
-        </p>
-        <h1 class="text-2xl sm:text-[26px] font-black leading-tight glow-title text-white font-jp" data-i18n="title">
-          란카의 리듬 라이브
-        </h1>
-        <p class="text-xs text-yellow-200/90 mt-1.5 font-semibold" data-i18n="fromTag">
-          From. 상요루상 (サンヨルさん)
-        </p>
-
-        <!-- Mode & Note Legend -->
-        <div class="mt-4 w-full bg-white/10 backdrop-blur-md rounded-2xl p-3 border border-white/15">
-          <p class="text-[11px] text-purple-100/90 leading-relaxed" data-i18n="startTip">
-            떨어지는 꽃잎·하트·왕관을 아래 판정선에 맞춰 터치해 주세요!
-          </p>
-          <div class="flex items-center justify-center gap-2.5 mt-2.5 text-sm">
-            <span title="Heart">💖</span>
-            <span title="Crown">👑</span>
-            <span title="Sakura">🌸</span>
-            <span title="Star">✨</span>
-            <span class="bg-yellow-400/25 border border-yellow-300/60 px-2 py-0.5 rounded-full text-xs font-bold text-yellow-200" data-i18n="dogNoteBadge">
-              🐾 푸쿠 &amp; 포코 보너스!
-            </span>
-          </div>
-        </div>
-
-        <!-- Optional MP3 Test Loader -->
-        <div class="mt-3 w-full flex flex-col items-center gap-1.5">
-          <label class="cursor-pointer w-full flex items-center justify-center gap-2 px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-dashed border-pink-300/60 text-xs font-semibold text-pink-100 transition">
-            <span data-i18n="mp3Btn">🎵 MP3 파일 선택 (테스트)</span>
-            <input type="file" id="mp3-input" accept="audio/mp3,audio/*" class="hidden" />
-          </label>
-          <span id="mp3-status" class="text-[11px] text-yellow-200/85" data-i18n="mp3StatusDefault">
-            기본 신스 멜로디 준비 완료 (bgm.mp3 자동 연동)
-          </span>
-        </div>
+      <div class="char-preview-wrap">
+        <img id="previewGif" src="Ranka%201.gif" alt="Ranka" />
+        <div class="char-preview-tag" id="tPreviewTag">🐾 プク・ポコ 応援エディション</div>
       </div>
 
-      <!-- Start Action -->
-      <div class="flex flex-col items-center gap-2">
-        <button id="btn-start" class="btn-live w-full py-4 rounded-2xl text-lg font-black tracking-wide text-white flex items-center justify-center gap-2">
-          <span>✨</span>
-          <span data-i18n="startBtn">라이브 시작하기!</span>
-          <span>🎤</span>
-        </button>
-        <p class="text-[10px] text-purple-200/70" data-i18n="keyHint">
-          PC 키보드: A / S / D 또는 ← / ↓ / →
-        </p>
+      <div class="audio-picker">
+        <label for="bgmInput" class="audio-label" id="tAudioLabel">🎵 MP3を読み込む（未選択は内蔵BGM）</label>
+        <input type="file" id="bgmInput" accept="audio/*" />
+        <div id="bgmStatus"></div>
       </div>
+
+      <button type="button" class="btn-start" id="startBtn">ライブスタート！</button>
     </section>
 
-    <!-- ==================== PLAY SCREEN ==================== -->
-    <section id="screen-play" class="screen">
-      <!-- Top HUD -->
-      <div class="relative z-20 px-4 pt-3 pb-2 bg-gradient-to-b from-black/55 to-transparent">
-        <div class="flex items-center justify-between gap-2">
-          <!-- Score & Combo -->
-          <div class="flex flex-col">
-            <span class="text-[10px] font-bold text-pink-200 uppercase tracking-wider" data-i18n="scoreLabel">SCORE</span>
-            <span id="hud-score" class="text-xl font-black text-yellow-300 leading-none tabular-nums">0</span>
-          </div>
+    <!-- 2. GAME SCREEN -->
+    <section id="gameScreen" class="screen">
+      <div class="hud">
+        <div class="hud-box">
+          <div class="hud-label" id="tScoreLbl">SCORE</div>
+          <div class="hud-val" id="scoreVal">0</div>
+        </div>
+        <div class="hud-box">
+          <div class="hud-label" id="tComboLbl">COMBO</div>
+          <div class="hud-val" id="comboVal">0</div>
+        </div>
+        <div class="hud-box">
+          <div class="hud-label" id="tTimeLbl">TIME</div>
+          <div class="hud-val" id="timeVal">40s</div>
+        </div>
+      </div>
+      <div class="progress-wrap"><div class="progress-bar" id="progressBar"></div></div>
 
-          <div class="flex flex-col items-center">
-            <span class="text-[10px] font-bold text-purple-200 uppercase tracking-wider" data-i18n="comboLabel">COMBO</span>
-            <span id="hud-combo" class="text-xl font-black text-white leading-none tabular-nums">0</span>
-          </div>
+      <div class="stage-area">
+        <!-- Dancing GIF Stage -->
+        <div class="dance-backdrop">
+          <img id="danceGif" class="dance-gif" src="Ranka%201.gif" alt="Ranka Dancing" />
+        </div>
+        <div class="stage-vignette"></div>
 
-          <!-- Controls: Lang & Sound -->
-          <div class="flex items-center gap-1.5">
-            <button id="hud-lang-toggle" class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-white/15 border border-white/25 text-white active:scale-95 transition">
-              JP/KR
-            </button>
-            <button id="hud-sound-toggle" class="w-8 h-8 rounded-full bg-white/15 border border-white/25 flex items-center justify-center text-sm active:scale-95 transition" aria-label="Toggle Sound">
-              🔊
-            </button>
-          </div>
+        <!-- Judge & Cheer Text -->
+        <div id="judgeText">
+          <div class="j-main" id="jMain">PERFECT!</div>
+          <div class="j-sub" id="jSub">キラキラ！</div>
         </div>
 
-        <!-- Live Progress Bar -->
-        <div class="mt-2.5 flex items-center gap-2">
-          <div class="flex-1 h-2 bg-black/45 rounded-full overflow-hidden border border-white/15">
-            <div id="progress-fill" class="h-full w-0 bg-gradient-to-r from-pink-400 via-yellow-300 to-purple-400 rounded-full transition-all duration-100"></div>
-          </div>
-          <span id="hud-time" class="text-[11px] font-bold text-yellow-200 w-9 text-right tabular-nums">40s</span>
+        <!-- 3 Lanes -->
+        <div class="lanes-wrap" id="lanesWrap">
+          <div class="lane" data-lane="0"><div class="lane-flash"></div></div>
+          <div class="lane" data-lane="1"><div class="lane-flash"></div></div>
+          <div class="lane" data-lane="2"><div class="lane-flash"></div></div>
         </div>
       </div>
 
-      <!-- Canvas Play Area -->
-      <div class="relative flex-1 w-full overflow-hidden" id="stage-container">
-        <!-- Subtle background Ranka watermark -->
-        <img id="stage-ranka-bg" alt="" class="absolute inset-0 w-full h-full object-cover opacity-20 pointer-events-none hidden" />
-        <canvas id="game-canvas"></canvas>
-        <!-- Dynamic Cheer & Judgment containers -->
-        <div id="fx-layer" class="absolute inset-0 pointer-events-none overflow-hidden"></div>
-      </div>
-
-      <!-- Bottom 3-Lane Hit Buttons -->
-      <div class="relative z-20 px-3 pt-2 pb-5 bg-gradient-to-t from-[#120624] via-[#1b0933]/95 to-transparent">
-        <div class="grid grid-cols-3 gap-2.5 h-24">
-          <button class="hit-pad hit-pad-0 rounded-2xl flex flex-col items-center justify-center gap-0.5 text-white active:outline-none" data-lane="0">
-            <span class="text-2xl pointer-events-none">💖</span>
-            <span class="text-[10px] font-bold opacity-85 pointer-events-none">A / ←</span>
-          </button>
-          <button class="hit-pad hit-pad-1 rounded-2xl flex flex-col items-center justify-center gap-0.5 text-white active:outline-none" data-lane="1">
-            <span class="text-2xl pointer-events-none">👑</span>
-            <span class="text-[10px] font-bold opacity-85 pointer-events-none">S / ↓</span>
-          </button>
-          <button class="hit-pad hit-pad-2 rounded-2xl flex flex-col items-center justify-center gap-0.5 text-white active:outline-none" data-lane="2">
-            <span class="text-2xl pointer-events-none">🌸</span>
-            <span class="text-[10px] font-bold opacity-85 pointer-events-none">D / →</span>
-          </button>
+      <!-- Hit Zone & Pads -->
+      <div class="hit-zone">
+        <div class="hit-line"></div>
+        <div class="pad-grid">
+          <button type="button" class="pad-btn" data-lane="0">💖<span class="key-hint">A</span></button>
+          <button type="button" class="pad-btn" data-lane="1">⭐<span class="key-hint">S</span></button>
+          <button type="button" class="pad-btn" data-lane="2">👑<span class="key-hint">D</span></button>
         </div>
       </div>
     </section>
 
-    <!-- ==================== ENDING SCREEN ==================== -->
-    <section id="screen-end" class="screen justify-between px-5 py-6 overflow-y-auto">
-      <canvas id="confetti-canvas" class="absolute inset-0 pointer-events-none z-0"></canvas>
-
-      <div class="relative z-10 flex flex-col items-center text-center">
-        <div class="text-xs font-bold tracking-widest text-yellow-200 bg-white/10 px-3 py-1 rounded-full border border-yellow-300/40 mb-2" data-i18n="liveClear">
-          🎉 LIVE CLEAR! 🎉
+    <!-- 3. RESULT SCREEN -->
+    <section id="resultScreen" class="screen">
+      <div class="result-card">
+        <div class="hero-badge" id="tClearBadge">LIVE CLEAR!</div>
+        <div class="result-rank" id="rankVal">S</div>
+        <div class="stats-row">
+          <div class="stat-box"><div class="s-k" id="tFinalScore">SCORE</div><div class="s-v" id="finalScore">0</div></div>
+          <div class="stat-box"><div class="s-k" id="tMaxCombo">MAX COMBO</div><div class="s-v" id="finalCombo">0</div></div>
+          <div class="stat-box"><div class="s-k" id="tPerfects">PERFECT</div><div class="s-v" id="finalPerfect">0</div></div>
         </div>
-        <h2 class="text-2xl font-black glow-title font-jp" data-i18n="endTitle">
-          최고의 무대였어요!
-        </h2>
 
-        <!-- Result Stats -->
-        <div class="mt-3 w-full grid grid-cols-4 gap-2 bg-black/35 backdrop-blur-md rounded-2xl p-3 border border-white/15">
-          <div class="flex flex-col items-center">
-            <span class="text-[10px] text-pink-200 font-bold" data-i18n="rankLabel">RANK</span>
-            <span id="end-rank" class="text-2xl font-black text-yellow-300">S</span>
-          </div>
-          <div class="flex flex-col items-center">
-            <span class="text-[10px] text-purple-200 font-bold" data-i18n="scoreLabel">SCORE</span>
-            <span id="end-score" class="text-lg font-black text-white mt-0.5 tabular-nums">0</span>
-          </div>
-          <div class="flex flex-col items-center">
-            <span class="text-[10px] text-purple-200 font-bold">MAX</span>
-            <span id="end-combo" class="text-lg font-black text-white mt-0.5 tabular-nums">0</span>
-          </div>
-          <div class="flex flex-col items-center">
-            <span class="text-[10px] text-yellow-200 font-bold">PERFECT</span>
-            <span id="end-perfect" class="text-lg font-black text-pink-300 mt-0.5 tabular-nums">0</span>
-          </div>
+        <div class="letter-box">
+          <div class="letter-title" id="tLetterTitle">💌 らんかへ</div>
+          <p class="letter-body" id="tLetterBody"></p>
+          <div class="letter-from" id="tLetterFrom">From. サンヨルさん</div>
         </div>
-      </div>
 
-      <!-- Interactive Envelope / Letter Card -->
-      <div class="relative z-10 my-4 flex-1 flex flex-col items-center justify-center">
-        <!-- Closed Envelope State -->
-        <button id="envelope-btn" class="envelope-card w-full max-w-[320px] rounded-3xl p-6 flex flex-col items-center justify-center gap-2 cursor-pointer transition-transform active:scale-95">
-          <span class="text-5xl">💌</span>
-          <span class="text-sm font-black text-purple-900" data-i18n="envelopeTitle">특별한 팬레터가 도착했어요!</span>
-          <span class="text-xs font-bold text-pink-600" data-i18n="envelopeFrom">From. 상요루상 (サンヨルさん)</span>
-          <span class="mt-2 inline-block px-4 py-1.5 rounded-full bg-gradient-to-r from-pink-500 to-purple-500 text-white text-xs font-bold shadow" data-i18n="openLetterBtn">
-            눌러서 편지 열기 ✨
-          </span>
-        </button>
-
-        <!-- Opened Letter State -->
-        <div id="letter-card" class="hidden envelope-card letter-open w-full rounded-3xl p-5 text-left relative">
-          <div class="flex items-center justify-between mb-2">
-            <span class="text-lg">👑🌸</span>
-            <span class="text-[11px] font-extrabold text-pink-600 bg-pink-100 px-2.5 py-0.5 rounded-full" data-i18n="letterBadge">
-              To. 란카 (らんか)
-            </span>
-          </div>
-          <p id="letter-body" class="text-[13.5px] leading-relaxed font-semibold text-purple-950 font-jp whitespace-pre-line">
-          </p>
-          <div class="mt-3 pt-2.5 border-t border-pink-200 flex items-center justify-between">
-            <span class="text-sm">🐾💖🐾</span>
-            <span class="text-xs font-black text-purple-800" data-i18n="letterSign">
-              From. 상요루상 드림♡
-            </span>
-          </div>
-        </div>
-      </div>
-
-      <!-- Ending Buttons -->
-      <div class="relative z-10 flex gap-2.5">
-        <button id="btn-home" class="flex-1 py-3.5 rounded-2xl bg-white/15 border border-white/25 text-white font-bold text-sm active:scale-95 transition" data-i18n="homeBtn">
-          처음으로
-        </button>
-        <button id="btn-replay" class="btn-live flex-[1.6] py-3.5 rounded-2xl text-white font-black text-sm" data-i18n="replayBtn">
-          다시 하기 🎤
-        </button>
+        <button type="button" class="btn-retry" id="retryBtn">もう一回ライブする！</button>
       </div>
     </section>
   </div>
 
   <script>
-    // =========================================================================
-    // 1. CONFIGURATION (Easy customization for GitHub Pages)
-    // =========================================================================
-    const RANKA_IMG = 'ranka.jpg';
-    const BGM_FILE = 'bgm.mp3';
-    const GAME_DURATION = 40; // seconds
+    // ====== 4개의 GIF 파일 목록 (깃허브 파일명과 정확히 일치) ======
+    const RANKA_GIFS = [
+      'Ranka 1.gif',
+      'Ranka 2.gif',
+      'Ranka 3.gif',
+      'Ranka 4.gif'
+    ].map(f => encodeURI(f)); // 띄어쓰기 안전 처리
 
-    // =========================================================================
-    // 2. TRANSLATIONS (KR / JP)
-    // =========================================================================
+    // Preload all 4 GIFs so switching is instant
+    RANKA_GIFS.forEach(src => {
+      const img = new Image();
+      img.src = src;
+    });
+
+    // ====== 다국어 텍스트 ======
     const I18N = {
-      kr: {
-        subtitle: 'For Our Shining Idol',
-        title: '란카의 리듬 라이브',
-        fromTag: 'From. 상요루상 (サンヨルさん)',
-        startTip: '떨어지는 꽃잎·하트·왕관을 아래 판정선에 맞춰 터치해 주세요!',
-        dogNoteBadge: '🐾 푸쿠 & 포코 보너스!',
-        mp3Btn: '🎵 MP3 파일 선택 (테스트)',
-        mp3StatusDefault: '기본 신스 멜로디 준비 완료 (bgm.mp3 자동 연동)',
-        mp3Loaded: (name) => `로드됨: ${name}`,
-        mp3AutoFound: 'bgm.mp3 감지됨! MP3로 재생됩니다.',
-        startBtn: '라이브 시작하기!',
-        keyHint: 'PC 키보드: A / S / D 또는 ← / ↓ / →',
-        scoreLabel: 'SCORE',
-        comboLabel: 'COMBO',
-        liveClear: '🎉 LIVE CLEAR! 🎉',
-        endTitle: '최고의 무대였어요!',
-        rankLabel: 'RANK',
-        envelopeTitle: '특별한 팬레터가 도착했어요!',
-        envelopeFrom: 'From. 상요루상 (サンヨルさん)',
-        openLetterBtn: '눌러서 편지 열기 ✨',
-        letterBadge: 'To. 란카 (らんか)',
-        letterBody:
-          '항상 밝고 빛나는 무대를 보여줘서 정말 고마워요!\n사랑스러운 푸쿠, 포코와 함께 매일 웃음이 가득하길 바랄게요.\n앞으로도 언제나 응원할게요!\n— 상요루상 드림♡',
-        letterSign: 'From. 상요루상 드림♡',
-        homeBtn: '처음으로',
-        replayBtn: '다시 하기 🎤',
-        cheers: [
-          '란카 최고!',
-          '반짝반짝!',
-          '푸쿠&포코도 응원 중🐾',
-          '사랑해♡',
-          '오늘도 귀여워!'
-        ]
-      },
-      jp: {
-        subtitle: 'For Our Shining Idol',
-        title: '令和のらんか♡ リズムライブ',
-        fromTag: 'From. サンヨルさん (상요루상)',
-        startTip: '降ってくる花びら・ハート・王冠を下のラインに合わせてタップしてね！',
-        dogNoteBadge: '🐾 プク＆ポコ ボーナス！',
-        mp3Btn: '🎵 MP3ファイル選択 (テスト)',
-        mp3StatusDefault: '内蔵シンセメロディ準備OK (bgm.mp3自動連動)',
-        mp3Loaded: (name) => `読み込み完了: ${name}`,
-        mp3AutoFound: 'bgm.mp3を検出しました！MP3で再生します。',
+      ja: {
+        badge: 'SPECIAL RHYTHM LIVE',
+        title: '令和のらんか♡',
+        sub: 'プク＆ポコと一緒の応援リズムゲーム！',
+        previewTag: '🐾 プク・ポコ 応援エディション',
+        audioLabel: '🎵 MP3を読み込む（未選択は内蔵BGM）',
         startBtn: 'ライブスタート！',
-        keyHint: 'PCキーボード: A / S / D または ← / ↓ / →',
-        scoreLabel: 'SCORE',
-        comboLabel: 'COMBO',
-        liveClear: '🎉 ライブクリア！ 🎉',
-        endTitle: '最高のステージだったよ！',
-        rankLabel: 'RANK',
-        envelopeTitle: '特別なファンレターが届いたよ！',
-        envelopeFrom: 'From. サンヨルさん (상요루상)',
-        openLetterBtn: 'タップして手紙を開く ✨',
-        letterBadge: 'To. らんかちゃん',
+        scoreLbl: 'SCORE',
+        comboLbl: 'COMBO',
+        timeLbl: 'TIME',
+        clearBadge: 'LIVE CLEAR! ♡',
+        finalScore: 'SCORE',
+        maxCombo: 'MAX COMBO',
+        perfects: 'PERFECT',
+        letterTitle: '💌 らんかへ',
         letterBody:
-          'いつも明るく輝くステージを届けてくれて本当にありがとう！\nプクとポコと一緒に、毎日が笑顔でいっぱいでありますように。\nこれからもずっと応援しています。\n— サンヨルさんより♡',
-        letterSign: 'From. サンヨルさんより♡',
-        homeBtn: 'ホーム',
-        replayBtn: 'もう一度 🎤',
-        cheers: [
-          'らんか最高！',
-          'キラキラ！',
-          'プク＆ポコも応援中🐾',
-          '大好き♡',
-          '今日もかわいい！'
-        ]
+          'いつも明るい笑顔と素敵なステージで、たくさんの元気を届けてくれて本当にありがとう！\n\n可愛いプクとポコと一緒に、これからも毎日がキラキラ輝く幸せな時間でありますように。\n\nどんな時もずっと応援しているよ。令和のらんか、最高！',
+        letterFrom: 'From. サンヨルさん',
+        retryBtn: 'もう一回ライブする！',
+        cheers: ['らんか最高！', 'キラキラ！', 'プク＆ポコ！', '大好き！', 'かわいい！', 'ナイスライブ！']
+      },
+      ko: {
+        badge: '스페셜 리듬 라이브',
+        title: '레이와의 란카♡',
+        sub: '푸쿠 & 포코와 함께하는 응원 리듬게임!',
+        previewTag: '🐾 푸쿠·포코 응원 에디션',
+        audioLabel: '🎵 MP3 불러오기 (미선택 시 내장 BGM)',
+        startBtn: '라이브 시작!',
+        scoreLbl: '점수',
+        comboLbl: '콤보',
+        timeLbl: '시간',
+        clearBadge: '라이브 클리어! ♡',
+        finalScore: '최종 점수',
+        maxCombo: '최고 콤보',
+        perfects: 'PERFECT',
+        letterTitle: '💌 란카에게',
+        letterBody:
+          '언제나 밝은 미소와 멋진 무대로 큰 에너지를 선물해 줘서 정말 고마워!\n\n사랑스러운 푸쿠와 포코와 함께 앞으로도 매일이 반짝이고 행복한 날들로 가득하길 바랄게.\n\n언제 어디서나 항상 응원하고 있어. 란카 최고야!',
+        letterFrom: 'From. 상요루상',
+        retryBtn: '한 번 더 플레이하기!'
       }
     };
+    I18N.ko.cheers = ['란카 최고!', '반짝반짝!', '푸쿠 & 포코!', '사랑해!', '너무 귀여워!', '나이스 라이브!'];
 
-    // =========================================================================
-    // 3. STATE & DOM REFERENCES
-    // =========================================================================
-    let lang = 'kr';
-    let isMuted = false;
-    let isPlaying = false;
-    let gameStartTime = 0;
-    let elapsed = 0;
-    let animFrameId = null;
+    let lang = 'ja';
+    let currentGifIdx = 0;
 
-    let score = 0;
-    let combo = 0;
-    let maxCombo = 0;
-    let perfectCount = 0;
-    let lastCheerCombo = 0;
-
-    let notes = [];
-    let particles = [];
-    let laneFlashes = [0, 0, 0];
-
-    // Audio state
-    let audioCtx = null;
-    let customAudioEl = null;
-    let customAudioUrl = null;
-    let usingMp3 = false;
-    let synthStepTimer = null;
-    let synthStep = 0;
-
-    const screenStart = document.getElementById('screen-start');
-    const screenPlay = document.getElementById('screen-play');
-    const screenEnd = document.getElementById('screen-end');
-    const stageContainer = document.getElementById('stage-container');
-    const canvas = document.getElementById('game-canvas');
-    const ctx = canvas.getContext('2d');
-    const fxLayer = document.getElementById('fx-layer');
-
-    const hudScore = document.getElementById('hud-score');
-    const hudCombo = document.getElementById('hud-combo');
-    const hudTime = document.getElementById('hud-time');
-    const progressFill = document.getElementById('progress-fill');
-    const hudSoundToggle = document.getElementById('hud-sound-toggle');
-
-    // =========================================================================
-    // 4. INITIALIZATION & ASSETS
-    // =========================================================================
-    function applyLanguage(newLang) {
+    function applyLang(newLang) {
       lang = newLang;
       const t = I18N[lang];
-      document.querySelectorAll('[data-i18n]').forEach((el) => {
-        const key = el.getAttribute('data-i18n');
-        if (t[key] && typeof t[key] === 'string') {
-          el.textContent = t[key];
-        }
+      document.querySelectorAll('.lang-btn').forEach(b => {
+        b.classList.toggle('active', b.dataset.lang === lang);
       });
-      document.getElementById('letter-body').textContent = t.letterBody;
-
-      const btnJp = document.getElementById('lang-btn-jp');
-      const btnKr = document.getElementById('lang-btn-kr');
-      const activeCls = 'px-3 py-1 rounded-full text-xs font-bold transition-all bg-gradient-to-r from-pink-500 to-yellow-400 text-purple-950 shadow';
-      const inactiveCls = 'px-3 py-1 rounded-full text-xs font-bold transition-all text-white/70';
-
-      if (lang === 'jp') {
-        btnJp.className = activeCls;
-        btnKr.className = inactiveCls;
-      } else {
-        btnKr.className = activeCls;
-        btnJp.className = inactiveCls;
-      }
-      document.getElementById('hud-lang-toggle').textContent = lang === 'jp' ? 'KR로' : 'JPへ';
+      document.getElementById('tBadge').textContent = t.badge;
+      document.getElementById('tTitle').textContent = t.title;
+      document.getElementById('tSub').textContent = t.sub;
+      document.getElementById('tPreviewTag').textContent = t.previewTag;
+      document.getElementById('tAudioLabel').textContent = t.audioLabel;
+      document.getElementById('startBtn').textContent = t.startBtn;
+      document.getElementById('tScoreLbl').textContent = t.scoreLbl;
+      document.getElementById('tComboLbl').textContent = t.comboLbl;
+      document.getElementById('tTimeLbl').textContent = t.timeLbl;
+      document.getElementById('tClearBadge').textContent = t.clearBadge;
+      document.getElementById('tFinalScore').textContent = t.finalScore;
+      document.getElementById('tMaxCombo').textContent = t.maxCombo;
+      document.getElementById('tPerfects').textContent = t.perfects;
+      document.getElementById('tLetterTitle').textContent = t.letterTitle;
+      document.getElementById('tLetterBody').textContent = t.letterBody;
+      document.getElementById('tLetterFrom').textContent = t.letterFrom;
+      document.getElementById('retryBtn').textContent = t.retryBtn;
     }
 
-    function setupRankaImage() {
-      const startImg = document.getElementById('start-ranka-img');
-      const startFallback = document.getElementById('start-ranka-fallback');
-      const stageBg = document.getElementById('stage-ranka-bg');
+    document.querySelectorAll('.lang-btn').forEach(btn => {
+      btn.addEventListener('click', () => applyLang(btn.dataset.lang));
+    });
+    applyLang('ja');
 
-      const testImg = new Image();
-      testImg.onload = () => {
-        startImg.src = RANKA_IMG;
-        startImg.classList.remove('hidden');
-        startFallback.classList.add('hidden');
-        stageBg.src = RANKA_IMG;
-        stageBg.classList.remove('hidden');
-      };
-      testImg.onerror = () => {
-        // Keep graceful SVG/CSS fallback
-      };
-      testImg.src = RANKA_IMG;
-    }
+    // ====== Audio (Optional MP3 + Built-in Synth Fallback) ======
+    let customAudio = null;
+    let audioCtx = null;
+    let synthTimer = null;
 
-    function spawnAmbientPetals() {
-      const layer = document.getElementById('petal-layer');
-      const icons = ['🌸', '✨', '💖', '⭐'];
-      for (let i = 0; i < 14; i++) {
-        const span = document.createElement('span');
-        span.className = 'ambient-petal';
-        span.textContent = icons[i % icons.length];
-        span.style.left = `${Math.random() * 100}%`;
-        span.style.fontSize = `${10 + Math.random() * 10}px`;
-        span.style.animationDuration = `${7 + Math.random() * 8}s`;
-        span.style.animationDelay = `${Math.random() * 8}s`;
-        layer.appendChild(span);
-      }
-    }
-
-    function setupAudio() {
-      // Check if bgm.mp3 exists alongside index.html
-      fetch(BGM_FILE, { method: 'HEAD' })
-        .then((res) => {
-          if (res.ok && !customAudioUrl) {
-            customAudioEl = new Audio(BGM_FILE);
-            customAudioEl.loop = true;
-            usingMp3 = true;
-            document.getElementById('mp3-status').textContent = I18N[lang].mp3AutoFound;
-          }
-        })
-        .catch(() => {
-          // Silently use Web Audio synth fallback
-        });
-
-      document.getElementById('mp3-input').addEventListener('change', (e) => {
-        const file = e.target.files[0];
-        if (!file) return;
-        if (customAudioUrl) URL.revokeObjectURL(customAudioUrl);
-        customAudioUrl = URL.createObjectURL(file);
-        customAudioEl = new Audio(customAudioUrl);
-        customAudioEl.loop = true;
-        usingMp3 = true;
-        document.getElementById('mp3-status').textContent = I18N[lang].mp3Loaded(file.name);
-      });
-    }
+    document.getElementById('bgmInput').addEventListener('change', e => {
+      const file = e.target.files[0];
+      if (!file) return;
+      if (customAudio) { customAudio.pause(); customAudio = null; }
+      const url = URL.createObjectURL(file);
+      customAudio = new Audio(url);
+      customAudio.volume = 0.7;
+      document.getElementById('bgmStatus').textContent = `♪ ${file.name}`;
+    });
 
     function ensureAudioCtx() {
-      if (!audioCtx) {
-        const AudioContext = window.AudioContext || window.webkitAudioContext;
-        audioCtx = new AudioContext();
-      }
-      if (audioCtx.state === 'suspended') {
-        audioCtx.resume();
-      }
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
     }
 
-    // Cheerful idol-pop built-in synth melody (Web Audio API)
-    const MELODY_HZ = [
-      523.25, 659.25, 783.99, 659.25, 880.00, 783.99, 659.25, 587.33,
-      523.25, 659.25, 783.99, 1046.50, 987.77, 880.00, 783.99, 659.25
-    ];
-    const BASS_HZ = [
-      261.63, 261.63, 220.00, 220.00, 174.61, 174.61, 196.00, 196.00
-    ];
-
-    function startSynthBgm() {
-      stopSynthBgm();
-      synthStep = 0;
-      synthStepTimer = setInterval(() => {
-        if (!isPlaying || isMuted) return;
-        ensureAudioCtx();
-        const now = audioCtx.currentTime;
-
-        // Bell melody
-        const freq = MELODY_HZ[synthStep % MELODY_HZ.length];
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
-        osc.type = 'triangle';
-        osc.frequency.setValueAtTime(freq, now);
-        gain.gain.setValueAtTime(0.08, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
-        osc.connect(gain);
-        gain.connect(audioCtx.destination);
-        osc.start(now);
-        osc.stop(now + 0.26);
-
-        // Soft bass on even steps
-        if (synthStep % 2 === 0) {
-          const bFreq = BASS_HZ[Math.floor(synthStep / 2) % BASS_HZ.length];
-          const bOsc = audioCtx.createOscillator();
-          const bGain = audioCtx.createGain();
-          bOsc.type = 'sine';
-          bOsc.frequency.setValueAtTime(bFreq, now);
-          bGain.gain.setValueAtTime(0.09, now);
-          bGain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
-          bOsc.connect(bGain);
-          bGain.connect(audioCtx.destination);
-          bOsc.start(now);
-          bOsc.stop(now + 0.38);
-        }
-
-        synthStep++;
-      }, 250); // 120 BPM 8th-notes
-    }
-
-    function stopSynthBgm() {
-      if (synthStepTimer) {
-        clearInterval(synthStepTimer);
-        synthStepTimer = null;
-      }
-    }
-
-    function playHitSfx(isBonus, quality) {
-      if (isMuted) return;
+    function playHitSfx(isPaw) {
       ensureAudioCtx();
       const now = audioCtx.currentTime;
       const osc = audioCtx.createOscillator();
       const gain = audioCtx.createGain();
-
-      osc.type = isBonus ? 'sine' : 'triangle';
-      const baseFreq = quality === 'PERFECT' ? 1046.5 : quality === 'GREAT' ? 880 : 659.25;
-      osc.frequency.setValueAtTime(isBonus ? baseFreq * 1.25 : baseFreq, now);
-      if (isBonus) {
-        osc.frequency.exponentialRampToValueAtTime(baseFreq * 1.6, now + 0.12);
-      }
-
-      gain.gain.setValueAtTime(0.14, now);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + (isBonus ? 0.22 : 0.12));
-
-      osc.connect(gain);
-      gain.connect(audioCtx.destination);
-      osc.start(now);
-      osc.stop(now + 0.24);
+      osc.type = isPaw ? 'triangle' : 'sine';
+      osc.frequency.setValueAtTime(isPaw ? 1046.5 : 880, now);
+      osc.frequency.exponentialRampToValueAtTime(isPaw ? 1568 : 1318.5, now + 0.09);
+      gain.gain.setValueAtTime(0.18, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+      osc.connect(gain); gain.connect(audioCtx.destination);
+      osc.start(now); osc.stop(now + 0.15);
     }
 
-    // =========================================================================
-    // 5. CHART GENERATION (Fun, joyful ~40s pattern)
-    // =========================================================================
-    const NOTE_ICONS = ['💖', '👑', '🌸', '✨'];
-
-    function generateChart() {
-      const list = [];
-      let t = 1.1; // small lead-in
-      let idx = 0;
-
-      while (t < GAME_DURATION - 1.2) {
-        const progress = t / GAME_DURATION;
-        const lane = Math.floor(Math.random() * 3);
-        const isDogBonus = idx % 8 === 6; // Fuku & Poko special note!
-        const icon = isDogBonus ? '🐾' : NOTE_ICONS[lane === 0 ? 0 : lane === 1 ? 1 : (idx % 2 === 0 ? 2 : 3)];
-
-        list.push({
-          time: t,
-          lane,
-          icon,
-          isDogBonus,
-          hit: false,
-          missed: false
-        });
-
-        // Occasional cheerful double note in second half
-        if (progress > 0.35 && Math.random() < 0.22) {
-          const lane2 = (lane + 1 + Math.floor(Math.random() * 2)) % 3;
-          list.push({
-            time: t,
-            lane: lane2,
-            icon: NOTE_ICONS[lane2],
-            isDogBonus: false,
-            hit: false,
-            missed: false
-          });
-        }
-
-        // Gentle pacing: faster in middle chorus, slightly calmer at start/end
-        const step = progress < 0.25 ? 0.72 : progress < 0.78 ? 0.50 : 0.62;
-        t += step + (Math.random() < 0.2 ? 0.25 : 0);
-        idx++;
-      }
-      return list;
-    }
-
-    // =========================================================================
-    // 6. CANVAS RESIZING & RENDER LOOP
-    // =========================================================================
-    function resizeCanvas() {
-      const rect = stageContainer.getBoundingClientRect();
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      canvas.width = Math.max(1, Math.floor(rect.width * dpr));
-      canvas.height = Math.max(1, Math.floor(rect.height * dpr));
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    }
-
-    function showScreen(target) {
-      [screenStart, screenPlay, screenEnd].forEach((s) => s.classList.remove('active'));
-      target.classList.add('active');
-      if (target === screenPlay) {
-        resizeCanvas();
-      }
-    }
-
-    function startGame() {
+    function startSynthBGM() {
       ensureAudioCtx();
-      score = 0;
-      combo = 0;
-      maxCombo = 0;
-      perfectCount = 0;
-      lastCheerCombo = 0;
-      particles = [];
-      laneFlashes = [0, 0, 0];
-      notes = generateChart();
-      elapsed = 0;
-      isPlaying = true;
-      gameStartTime = performance.now();
-
-      hudScore.textContent = '0';
-      hudCombo.textContent = '0';
-      hudTime.textContent = `${GAME_DURATION}s`;
-      progressFill.style.width = '0%';
-
-      showScreen(screenPlay);
-
-      if (usingMp3 && customAudioEl) {
-        customAudioEl.currentTime = 0;
-        customAudioEl.muted = isMuted;
-        customAudioEl.play().catch(() => startSynthBgm());
-      } else {
-        startSynthBgm();
-      }
-
-      if (animFrameId) cancelAnimationFrame(animFrameId);
-      animFrameId = requestAnimationFrame(gameLoop);
+      // Cheerful idol pop melody loop
+      const melody = [523.25, 659.25, 783.99, 659.25, 880.0, 783.99, 659.25, 587.33,
+                      523.25, 587.33, 659.25, 783.99, 1046.5, 987.77, 880.0, 783.99];
+      let step = 0;
+      synthTimer = setInterval(() => {
+        if (!isPlaying) return;
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(melody[step % melody.length], now);
+        gain.gain.setValueAtTime(0.07, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+        osc.connect(gain); gain.connect(audioCtx.destination);
+        osc.start(now); osc.stop(now + 0.23);
+        step++;
+      }, 240);
     }
 
-    function endGame() {
-      isPlaying = false;
-      stopSynthBgm();
-      if (customAudioEl) {
-        customAudioEl.pause();
+    function stopBGM() {
+      if (customAudio) { customAudio.pause(); customAudio.currentTime = 0; }
+      if (synthTimer) { clearInterval(synthTimer); synthTimer = null; }
+    }
+
+    // ====== Game Logic ======
+    const GAME_DURATION = 40; // 40 seconds
+    const NOTE_SPEED = 0.72;  // px per ms equivalent via percentage
+    const LANE_ICONS = ['💖', '⭐', '👑'];
+    const LANE_CLASSES = ['n-heart', 'n-star', 'n-crown'];
+
+    let isPlaying = false;
+    let score = 0;
+    let combo = 0;
+    let maxCombo = 0;
+    let perfectCount = 0;
+    let startTime = 0;
+    let lastSpawn = 0;
+    let lastGifSwitch = 0;
+    let rafId = null;
+    let notes = [];
+
+    const danceGifEl = document.getElementById('danceGif');
+    const lanes = Array.from(document.querySelectorAll('.lane'));
+    const judgeEl = document.getElementById('judgeText');
+    const jMainEl = document.getElementById('jMain');
+    const jSubEl = document.getElementById('jSub');
+    let judgeTimer = null;
+
+    function switchScreen(id) {
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      document.getElementById(id).classList.add('active');
+    }
+
+    function setDanceGif(index) {
+      currentGifIdx = index % RANKA_GIFS.length;
+      danceGifEl.src = RANKA_GIFS[currentGifIdx];
+    }
+
+    function bounceGif() {
+      danceGifEl.classList.remove('bounce');
+      void danceGifEl.offsetWidth;
+      danceGifEl.classList.add('bounce');
+      setTimeout(() => danceGifEl.classList.remove('bounce'), 120);
+    }
+
+    function showJudge(main, sub) {
+      jMainEl.textContent = main;
+      jSubEl.textContent = sub;
+      judgeEl.style.opacity = '1';
+      clearTimeout(judgeTimer);
+      judgeTimer = setTimeout(() => { judgeEl.style.opacity = '0'; }, 480);
+    }
+
+    function spawnParticles(laneIdx, isPaw) {
+      const btn = document.querySelector(`.pad-btn[data-lane="${laneIdx}"]`);
+      const rect = btn.getBoundingClientRect();
+      const cx = rect.left + rect.width / 2;
+      const cy = rect.top;
+      const emojis = isPaw ? ['🐾', '✨', '💛', '💖'] : ['✨', '💖', '🌸', '⭐'];
+      for (let i = 0; i < 6; i++) {
+        const el = document.createElement('div');
+        el.className = 'particle';
+        el.textContent = emojis[i % emojis.length];
+        el.style.left = `${cx}px`;
+        el.style.top = `${cy}px`;
+        const angle = (Math.random() * Math.PI) + Math.PI;
+        const dist = 40 + Math.random() * 65;
+        el.style.setProperty('--dx', `${Math.cos(angle) * dist}px`);
+        el.style.setProperty('--dy', `${Math.sin(angle) * dist}px`);
+        document.body.appendChild(el);
+        setTimeout(() => el.remove(), 660);
+      }
+    }
+
+    function spawnNote() {
+      const laneIdx = Math.floor(Math.random() * 3);
+      const isPaw = Math.random() < 0.18; // 푸쿠 & 포코 보너스 발바닥 노트!
+      const el = document.createElement('div');
+      el.className = `note ${isPaw ? 'n-paw' : LANE_CLASSES[laneIdx]}`;
+      el.textContent = isPaw ? '🐾' : LANE_ICONS[laneIdx];
+      el.style.top = '-64px';
+      lanes[laneIdx].appendChild(el);
+
+      notes.push({
+        lane: laneIdx,
+        el,
+        y: -64,
+        isPaw,
+        hit: false
+      });
+    }
+
+    function hitLane(laneIdx) {
+      if (!isPlaying) return;
+      const laneEl = lanes[laneIdx];
+      const flash = laneEl.querySelector('.lane-flash');
+      flash.classList.add('active');
+      setTimeout(() => flash.classList.remove('active'), 110);
+
+      const pad = document.querySelector(`.pad-btn[data-lane="${laneIdx}"]`);
+      pad.classList.add('pressed');
+      setTimeout(() => pad.classList.remove('pressed'), 100);
+
+      const laneH = laneEl.clientHeight;
+      const targetY = laneH - 42; // bottom hit zone
+
+      let best = null;
+      let bestDist = Infinity;
+      for (const n of notes) {
+        if (n.lane === laneIdx && !n.hit) {
+          const dist = Math.abs(n.y + 29 - targetY);
+          if (dist < bestDist) { bestDist = dist; best = n; }
+        }
       }
 
-      // Compute Rank
-      const totalNotes = Math.max(1, notes.length);
-      const ratio = perfectCount / totalNotes;
-      const rank = ratio >= 0.55 || score >= 18000 ? 'S' : ratio >= 0.3 ? 'A' : 'B';
+      if (best && bestDist <= 95) {
+        best.hit = true;
+        best.el.remove();
+        combo++;
+        if (combo > maxCombo) maxCombo = combo;
 
-      document.getElementById('end-rank').textContent = rank;
-      document.getElementById('end-score').textContent = score.toLocaleString();
-      document.getElementById('end-combo').textContent = maxCombo;
-      document.getElementById('end-perfect').textContent = perfectCount;
+        const isPerfect = bestDist <= 50;
+        if (isPerfect) perfectCount++;
+        const pts = (best.isPaw ? 300 : (isPerfect ? 150 : 80)) + Math.min(combo * 5, 100);
+        score += pts;
 
-      // Reset Envelope state
-      document.getElementById('envelope-btn').classList.remove('hidden');
-      document.getElementById('letter-card').classList.add('hidden');
+        document.getElementById('scoreVal').textContent = score;
+        document.getElementById('comboVal').textContent = combo;
 
-      showScreen(screenEnd);
-      launchConfetti();
+        const cheers = I18N[lang].cheers;
+        const msg = best.isPaw
+          ? (lang === 'ja' ? 'プク＆ポコ Bonus!' : '푸쿠&포코 보너스!')
+          : cheers[combo % cheers.length];
+        showJudge(isPerfect ? 'PERFECT!' : 'GOOD!', msg);
+
+        playHitSfx(best.isPaw);
+        bounceGif();
+        spawnParticles(laneIdx, best.isPaw);
+
+        // 콤보 8개마다 다음 댄스 GIF로 전환
+        if (combo > 0 && combo % 8 === 0) {
+          setDanceGif(currentGifIdx + 1);
+        }
+      }
     }
 
     function gameLoop(now) {
       if (!isPlaying) return;
-      elapsed = (now - gameStartTime) / 1000;
+      const elapsed = (now - startTime) / 1000;
+      const remain = Math.max(0, GAME_DURATION - elapsed);
 
-      const remaining = Math.max(0, GAME_DURATION - elapsed);
-      hudTime.textContent = `${Math.ceil(remaining)}s`;
-      progressFill.style.width = `${Math.min(100, (elapsed / GAME_DURATION) * 100)}%`;
+      document.getElementById('timeVal').textContent = `${Math.ceil(remain)}s`;
+      document.getElementById('progressBar').style.width = `${Math.min(100, (elapsed / GAME_DURATION) * 100)}%`;
 
-      // Mark missed notes
-      for (const n of notes) {
-        if (!n.hit && !n.missed && elapsed - n.time > 0.24) {
-          n.missed = true;
+      // 8초마다 자동으로 댄스 GIF 교체
+      if (now - lastGifSwitch > 8000) {
+        setDanceGif(currentGifIdx + 1);
+        lastGifSwitch = now;
+      }
+
+      // Spawn notes every ~500ms (slightly faster near the end)
+      const interval = Math.max(360, 560 - elapsed * 4);
+      if (now - lastSpawn >= interval && remain > 1.2) {
+        spawnNote();
+        lastSpawn = now;
+      }
+
+      const laneH = lanes[0].clientHeight;
+      for (let i = notes.length - 1; i >= 0; i--) {
+        const n = notes[i];
+        if (n.hit) { notes.splice(i, 1); continue; }
+        n.y += (laneH / 1650) * 16.6; // smooth speed across screen sizes
+        n.el.style.top = `${n.y}px`;
+        if (n.y > laneH + 20) {
+          n.el.remove();
+          notes.splice(i, 1);
           combo = 0;
-          hudCombo.textContent = '0';
-          spawnJudgment('MISS', '#fda4af');
+          document.getElementById('comboVal').textContent = combo;
         }
       }
 
-      drawStage();
-
-      if (elapsed >= GAME_DURATION) {
-        endGame();
+      if (remain <= 0) {
+        finishGame();
         return;
       }
-      animFrameId = requestAnimationFrame(gameLoop);
+      rafId = requestAnimationFrame(gameLoop);
     }
 
-    function drawStage() {
-      const w = stageContainer.clientWidth;
-      const h = stageContainer.clientHeight;
-      const laneW = w / 3;
-      const judgeY = h - 42;
-      const travelTime = 1.65; // seconds from top to judgment line
+    function startGame() {
+      score = 0; combo = 0; maxCombo = 0; perfectCount = 0;
+      notes.forEach(n => n.el.remove());
+      notes = [];
+      document.getElementById('scoreVal').textContent = '0';
+      document.getElementById('comboVal').textContent = '0';
+      setDanceGif(0);
+      switchScreen('gameScreen');
 
-      ctx.clearRect(0, 0, w, h);
+      isPlaying = true;
+      startTime = performance.now();
+      lastSpawn = startTime;
+      lastGifSwitch = startTime;
 
-      // Draw Lane Backgrounds & Flashes
-      const laneColors = ['rgba(255,105,180,', 'rgba(255,213,79,', 'rgba(179,136,255,'];
-      for (let i = 0; i < 3; i++) {
-        ctx.fillStyle = `${laneColors[i]}${0.06 + laneFlashes[i] * 0.26})`;
-        ctx.fillRect(i * laneW, 0, laneW, h);
-
-        // Subtle lane divider
-        if (i > 0) {
-          ctx.strokeStyle = 'rgba(255, 255, 255, 0.14)';
-          ctx.lineWidth = 1.5;
-          ctx.beginPath();
-          ctx.moveTo(i * laneW, 0);
-          ctx.lineTo(i * laneW, h);
-          ctx.stroke();
-        }
-        laneFlashes[i] = Math.max(0, laneFlashes[i] - 0.08);
+      if (customAudio) {
+        customAudio.currentTime = 0;
+        customAudio.play().catch(() => startSynthBGM());
+      } else {
+        startSynthBGM();
       }
-
-      // Draw Glowing Judgment Line
-      ctx.save();
-      ctx.shadowColor = '#ff69b4';
-      ctx.shadowBlur = 16;
-      const grad = ctx.createLinearGradient(0, judgeY, w, judgeY);
-      grad.addColorStop(0, '#ff80ab');
-      grad.addColorStop(0.5, '#ffd54f');
-      grad.addColorStop(1, '#b388ff');
-      ctx.strokeStyle = grad;
-      ctx.lineWidth = 5;
-      ctx.beginPath();
-      ctx.moveTo(10, judgeY);
-      ctx.lineTo(w - 10, judgeY);
-      ctx.stroke();
-      ctx.restore();
-
-      // Target rings on judgment line
-      for (let i = 0; i < 3; i++) {
-        const cx = i * laneW + laneW / 2;
-        ctx.beginPath();
-        ctx.arc(cx, judgeY, 24, 0, Math.PI * 2);
-        ctx.fillStyle = 'rgba(255, 255, 255, 0.10)';
-        ctx.fill();
-        ctx.lineWidth = 2;
-        ctx.strokeStyle = 'rgba(255, 255, 255, 0.55)';
-        ctx.stroke();
-      }
-
-      // Draw Falling Notes
-      for (const n of notes) {
-        if (n.hit || n.missed) continue;
-        const dt = n.time - elapsed;
-        if (dt > travelTime || dt < -0.25) continue;
-
-        const progress = 1 - dt / travelTime;
-        const y = progress * judgeY;
-        const x = n.lane * laneW + laneW / 2;
-        const r = n.isDogBonus ? 28 : 24;
-
-        ctx.save();
-        ctx.beginPath();
-        ctx.arc(x, y, r, 0, Math.PI * 2);
-        if (n.isDogBonus) {
-          ctx.fillStyle = 'rgba(255, 213, 79, 0.92)';
-          ctx.shadowColor = '#ffd54f';
-          ctx.shadowBlur = 18;
-        } else if (n.lane === 0) {
-          ctx.fillStyle = 'rgba(255, 105, 180, 0.85)';
-          ctx.shadowColor = '#ff69b4';
-          ctx.shadowBlur = 12;
-        } else if (n.lane === 1) {
-          ctx.fillStyle = 'rgba(255, 200, 60, 0.88)';
-          ctx.shadowColor = '#ffd54f';
-          ctx.shadowBlur = 12;
-        } else {
-          ctx.fillStyle = 'rgba(179, 136, 255, 0.88)';
-          ctx.shadowColor = '#b388ff';
-          ctx.shadowBlur = 12;
-        }
-        ctx.fill();
-        ctx.lineWidth = n.isDogBonus ? 3 : 2;
-        ctx.strokeStyle = n.isDogBonus ? '#fff8e1' : 'rgba(255,255,255,0.9)';
-        ctx.stroke();
-        ctx.restore();
-
-        ctx.font = n.isDogBonus ? '26px sans-serif' : '22px sans-serif';
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.fillText(n.icon, x, y + 1);
-      }
-
-      // Draw Hit Burst Particles
-      for (let i = particles.length - 1; i >= 0; i--) {
-        const p = particles[i];
-        p.x += p.vx;
-        p.y += p.vy;
-        p.life -= 0.04;
-        if (p.life <= 0) {
-          particles.splice(i, 1);
-          continue;
-        }
-        ctx.save();
-        ctx.globalAlpha = p.life;
-        ctx.fillStyle = p.color;
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, p.size * p.life, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.restore();
-      }
+      rafId = requestAnimationFrame(gameLoop);
     }
 
-    // =========================================================================
-    // 7. INPUT HANDLING & FEEDBACK
-    // =========================================================================
-    function handleLaneHit(lane) {
-      if (!isPlaying) return;
-      laneFlashes[lane] = 1;
-
-      const pad = document.querySelector(`.hit-pad[data-lane="${lane}"]`);
-      if (pad) {
-        pad.classList.add('pressed');
-        setTimeout(() => pad.classList.remove('pressed'), 90);
-      }
-
-      // Find closest unhit note in this lane
-      let bestNote = null;
-      let bestDiff = Infinity;
-      for (const n of notes) {
-        if (n.hit || n.missed || n.lane !== lane) continue;
-        const diff = Math.abs(n.time - elapsed);
-        if (diff < bestDiff) {
-          bestDiff = diff;
-          bestNote = n;
-        }
-      }
-
-      if (bestNote && bestDiff <= 0.24) {
-        bestNote.hit = true;
-        let quality = 'GOOD';
-        let pts = 150;
-        let color = '#93c5fd';
-
-        if (bestDiff <= 0.095) {
-          quality = 'PERFECT';
-          pts = 350;
-          color = '#fde047';
-          perfectCount++;
-        } else if (bestDiff <= 0.16) {
-          quality = 'GREAT';
-          pts = 250;
-          color = '#f9a8d4';
-        }
-
-        if (bestNote.isDogBonus) {
-          pts += 200;
-        }
-
-        combo++;
-        if (combo > maxCombo) maxCombo = combo;
-        score += pts + Math.min(combo * 10, 200);
-
-        hudScore.textContent = score.toLocaleString();
-        hudCombo.textContent = combo;
-
-        playHitSfx(bestNote.isDogBonus, quality);
-        spawnParticles(lane, bestNote.isDogBonus ? '#ffd54f' : color);
-        spawnJudgment(bestNote.isDogBonus ? `🐾 ${quality}!` : quality, color);
-
-        // Trigger cheerful idol pop-up message every 6 combos
-        if (combo > 0 && combo % 6 === 0 && combo !== lastCheerCombo) {
-          lastCheerCombo = combo;
-          spawnCheer();
-        }
-      }
-    }
-
-    function spawnParticles(lane, color) {
-      const w = stageContainer.clientWidth;
-      const h = stageContainer.clientHeight;
-      const cx = lane * (w / 3) + (w / 6);
-      const cy = h - 42;
-
-      for (let i = 0; i < 12; i++) {
-        const angle = Math.random() * Math.PI * 2;
-        const speed = 2.2 + Math.random() * 4.2;
-        particles.push({
-          x: cx,
-          y: cy,
-          vx: Math.cos(angle) * speed,
-          vy: Math.sin(angle) * speed - 1.5,
-          size: 4 + Math.random() * 4,
-          color,
-          life: 1
-        });
-      }
-    }
-
-    function spawnJudgment(text, color) {
-      const el = document.createElement('div');
-      el.className = 'judge-text text-xl font-black tracking-wide';
-      el.style.color = color;
-      el.style.textShadow = '0 2px 10px rgba(0,0,0,0.65)';
-      el.textContent = text;
-      fxLayer.appendChild(el);
-      setTimeout(() => el.remove(), 500);
-    }
-
-    function spawnCheer() {
-      const cheers = I18N[lang].cheers;
-      const msg = cheers[Math.floor(Math.random() * cheers.length)];
-      const el = document.createElement('div');
-      el.className = 'cheer-toast px-4 py-1.5 rounded-full bg-gradient-to-r from-pink-500/90 to-purple-600/90 border border-yellow-300 text-yellow-100 font-black text-sm shadow-lg font-jp';
-      el.textContent = msg;
-      fxLayer.appendChild(el);
-      setTimeout(() => el.remove(), 1200);
-    }
-
-    // =========================================================================
-    // 8. CONFETTI ON ENDING SCREEN
-    // =========================================================================
-    function launchConfetti() {
-      const c = document.getElementById('confetti-canvas');
-      const cctx = c.getContext('2d');
-      c.width = screenEnd.clientWidth;
-      c.height = screenEnd.clientHeight;
-
-      const colors = ['#ff69b4', '#ffd54f', '#b388ff', '#ffffff', '#ff9ec9'];
-      const items = Array.from({ length: 42 }, () => ({
-        x: Math.random() * c.width,
-        y: Math.random() * -c.height,
-        w: 6 + Math.random() * 6,
-        h: 4 + Math.random() * 4,
-        vy: 1.8 + Math.random() * 2.5,
-        vx: (Math.random() - 0.5) * 1.4,
-        rot: Math.random() * 360,
-        color: colors[Math.floor(Math.random() * colors.length)]
-      }));
-
-      let frames = 0;
-      function tick() {
-        if (!screenEnd.classList.contains('active') || frames > 360) return;
-        cctx.clearRect(0, 0, c.width, c.height);
-        for (const it of items) {
-          it.x += it.vx;
-          it.y += it.vy;
-          it.rot += 4;
-          if (it.y > c.height + 20) {
-            it.y = -15;
-            it.x = Math.random() * c.width;
-          }
-          cctx.save();
-          cctx.translate(it.x, it.y);
-          cctx.rotate((it.rot * Math.PI) / 180);
-          cctx.fillStyle = it.color;
-          cctx.fillRect(-it.w / 2, -it.h / 2, it.w, it.h);
-          cctx.restore();
-        }
-        frames++;
-        requestAnimationFrame(tick);
-      }
-      tick();
-    }
-
-    // =========================================================================
-    // 9. EVENT LISTENERS
-    // =========================================================================
-    document.getElementById('lang-btn-jp').addEventListener('click', () => applyLanguage('jp'));
-    document.getElementById('lang-btn-kr').addEventListener('click', () => applyLanguage('kr'));
-    document.getElementById('hud-lang-toggle').addEventListener('click', () => {
-      applyLanguage(lang === 'jp' ? 'kr' : 'jp');
-    });
-
-    hudSoundToggle.addEventListener('click', () => {
-      isMuted = !isMuted;
-      hudSoundToggle.textContent = isMuted ? '🔇' : '🔊';
-      if (customAudioEl) customAudioEl.muted = isMuted;
-    });
-
-    document.getElementById('btn-start').addEventListener('click', startGame);
-    document.getElementById('btn-replay').addEventListener('click', startGame);
-    document.getElementById('btn-home').addEventListener('click', () => {
+    function finishGame() {
       isPlaying = false;
-      stopSynthBgm();
-      if (customAudioEl) customAudioEl.pause();
-      showScreen(screenStart);
-    });
+      cancelAnimationFrame(rafId);
+      stopBGM();
+      notes.forEach(n => n.el.remove());
+      notes = [];
 
-    document.getElementById('envelope-btn').addEventListener('click', () => {
-      document.getElementById('envelope-btn').classList.add('hidden');
-      document.getElementById('letter-card').classList.remove('hidden');
-      playHitSfx(true, 'PERFECT');
-    });
+      document.getElementById('finalScore').textContent = score;
+      document.getElementById('finalCombo').textContent = maxCombo;
+      document.getElementById('finalPerfect').textContent = perfectCount;
 
-    // Touch & Mouse on 3-lane pads
-    document.querySelectorAll('.hit-pad').forEach((btn) => {
-      const lane = Number(btn.getAttribute('data-lane'));
-      btn.addEventListener('pointerdown', (e) => {
+      let rank = 'B';
+      if (score >= 8000) rank = 'S+';
+      else if (score >= 5500) rank = 'S';
+      else if (score >= 3200) rank = 'A';
+      document.getElementById('rankVal').textContent = rank;
+
+      switchScreen('resultScreen');
+    }
+
+    // Events
+    document.getElementById('startBtn').addEventListener('click', startGame);
+    document.getElementById('retryBtn').addEventListener('click', startGame);
+
+    document.querySelectorAll('.pad-btn').forEach(btn => {
+      btn.addEventListener('pointerdown', e => {
         e.preventDefault();
-        handleLaneHit(lane);
+        hitLane(Number(btn.dataset.lane));
       });
     });
 
-    // Keyboard controls
-    window.addEventListener('keydown', (e) => {
-      if (!isPlaying || e.repeat) return;
-      const key = e.key.toLowerCase();
-      if (key === 'a' || key === 'arrowleft') handleLaneHit(0);
-      else if (key === 's' || key === 'arrowdown') handleLaneHit(1);
-      else if (key === 'd' || key === 'arrowright') handleLaneHit(2);
-    });
-
-    window.addEventListener('resize', () => {
-      if (isPlaying) resizeCanvas();
-    });
-
-    // Boot
-    window.addEventListener('load', () => {
-      applyLanguage('kr');
-      setupRankaImage();
-      spawnAmbientPetals();
-      setupAudio();
+    window.addEventListener('keydown', e => {
+      const k = e.key.toLowerCase();
+      if (k === 'a' || k === 'arrowleft') hitLane(0);
+      else if (k === 's' || k === 'arrowdown') hitLane(1);
+      else if (k === 'd' || k === 'arrowright') hitLane(2);
     });
   </script>
 </body>
