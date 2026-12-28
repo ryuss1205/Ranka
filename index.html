@@ -316,9 +316,9 @@
       </div>
 
       <div class="audio-picker">
-        <label for="bgmInput" class="audio-label" id="tAudioLabel">🎵 MP3を読み込む（未選択は内蔵BGM）</label>
+        <label for="bgmInput" class="audio-label" id="tAudioLabel">🎵 他のMP3に変更（基本: RANKA - ブーシャカラカ）</label>
         <input type="file" id="bgmInput" accept="audio/*" />
-        <div id="bgmStatus"></div>
+        <div id="bgmStatus">♪ RANKA - ブーシャカラカ.mp3</div>
       </div>
 
       <button type="button" class="btn-start" id="startBtn">ライブスタート！</button>
@@ -403,13 +403,16 @@
       'Ranka 2.gif',
       'Ranka 3.gif',
       'Ranka 4.gif'
-    ].map(f => encodeURI(f)); // 띄어쓰기 안전 처리
+    ].map(f => encodeURI(f));
 
-    // Preload all 4 GIFs so switching is instant
+    // Preload all 4 GIFs
     RANKA_GIFS.forEach(src => {
       const img = new Image();
       img.src = src;
     });
+
+    // ====== 기본 BGM 파일 (깃허브에 올린 일본어 파일명, encodeURI로 안전 처리) ======
+    const DEFAULT_BGM_FILE = 'RANKA - ブーシャカラカ.mp3';
 
     // ====== 다국어 텍스트 ======
     const I18N = {
@@ -418,7 +421,7 @@
         title: '令和のらんか♡',
         sub: 'プク＆ポコと一緒の応援リズムゲーム！',
         previewTag: '🐾 プク・ポコ 応援エディション',
-        audioLabel: '🎵 MP3を読み込む（未選択は内蔵BGM）',
+        audioLabel: '🎵 他のMP3に変更（基本: RANKA - ブーシャカラカ）',
         startBtn: 'ライブスタート！',
         scoreLbl: 'SCORE',
         comboLbl: 'COMBO',
@@ -439,7 +442,7 @@
         title: '레이와의 란카♡',
         sub: '푸쿠 & 포코와 함께하는 응원 리듬게임!',
         previewTag: '🐾 푸쿠·포코 응원 에디션',
-        audioLabel: '🎵 MP3 불러오기 (미선택 시 내장 BGM)',
+        audioLabel: '🎵 다른 MP3로 변경 (기본: RANKA - ブーシャカラカ)',
         startBtn: '라이브 시작!',
         scoreLbl: '점수',
         comboLbl: '콤보',
@@ -490,18 +493,21 @@
     });
     applyLang('ja');
 
-    // ====== Audio (Optional MP3 + Built-in Synth Fallback) ======
-    let customAudio = null;
+    // ====== Audio (Default GitHub MP3 + Local Override + Synth Fallback) ======
+    let bgmAudio = new Audio(encodeURI(DEFAULT_BGM_FILE));
+    bgmAudio.volume = 0.75;
+    bgmAudio.preload = 'auto';
+
     let audioCtx = null;
     let synthTimer = null;
 
     document.getElementById('bgmInput').addEventListener('change', e => {
       const file = e.target.files[0];
       if (!file) return;
-      if (customAudio) { customAudio.pause(); customAudio = null; }
+      if (bgmAudio) { bgmAudio.pause(); }
       const url = URL.createObjectURL(file);
-      customAudio = new Audio(url);
-      customAudio.volume = 0.7;
+      bgmAudio = new Audio(url);
+      bgmAudio.volume = 0.75;
       document.getElementById('bgmStatus').textContent = `♪ ${file.name}`;
     });
 
@@ -526,7 +532,6 @@
 
     function startSynthBGM() {
       ensureAudioCtx();
-      // Cheerful idol pop melody loop
       const melody = [523.25, 659.25, 783.99, 659.25, 880.0, 783.99, 659.25, 587.33,
                       523.25, 587.33, 659.25, 783.99, 1046.5, 987.77, 880.0, 783.99];
       let step = 0;
@@ -546,13 +551,12 @@
     }
 
     function stopBGM() {
-      if (customAudio) { customAudio.pause(); customAudio.currentTime = 0; }
+      if (bgmAudio) { bgmAudio.pause(); bgmAudio.currentTime = 0; }
       if (synthTimer) { clearInterval(synthTimer); synthTimer = null; }
     }
 
     // ====== Game Logic ======
-    const GAME_DURATION = 40; // 40 seconds
-    const NOTE_SPEED = 0.72;  // px per ms equivalent via percentage
+    const GAME_DURATION = 40;
     const LANE_ICONS = ['💖', '⭐', '👑'];
     const LANE_CLASSES = ['n-heart', 'n-star', 'n-crown'];
 
@@ -622,7 +626,7 @@
 
     function spawnNote() {
       const laneIdx = Math.floor(Math.random() * 3);
-      const isPaw = Math.random() < 0.18; // 푸쿠 & 포코 보너스 발바닥 노트!
+      const isPaw = Math.random() < 0.18;
       const el = document.createElement('div');
       el.className = `note ${isPaw ? 'n-paw' : LANE_CLASSES[laneIdx]}`;
       el.textContent = isPaw ? '🐾' : LANE_ICONS[laneIdx];
@@ -650,7 +654,7 @@
       setTimeout(() => pad.classList.remove('pressed'), 100);
 
       const laneH = laneEl.clientHeight;
-      const targetY = laneH - 42; // bottom hit zone
+      const targetY = laneH - 42;
 
       let best = null;
       let bestDist = Infinity;
@@ -685,7 +689,6 @@
         bounceGif();
         spawnParticles(laneIdx, best.isPaw);
 
-        // 콤보 8개마다 다음 댄스 GIF로 전환
         if (combo > 0 && combo % 8 === 0) {
           setDanceGif(currentGifIdx + 1);
         }
@@ -700,13 +703,11 @@
       document.getElementById('timeVal').textContent = `${Math.ceil(remain)}s`;
       document.getElementById('progressBar').style.width = `${Math.min(100, (elapsed / GAME_DURATION) * 100)}%`;
 
-      // 8초마다 자동으로 댄스 GIF 교체
       if (now - lastGifSwitch > 8000) {
         setDanceGif(currentGifIdx + 1);
         lastGifSwitch = now;
       }
 
-      // Spawn notes every ~500ms (slightly faster near the end)
       const interval = Math.max(360, 560 - elapsed * 4);
       if (now - lastSpawn >= interval && remain > 1.2) {
         spawnNote();
@@ -717,7 +718,7 @@
       for (let i = notes.length - 1; i >= 0; i--) {
         const n = notes[i];
         if (n.hit) { notes.splice(i, 1); continue; }
-        n.y += (laneH / 1650) * 16.6; // smooth speed across screen sizes
+        n.y += (laneH / 1650) * 16.6;
         n.el.style.top = `${n.y}px`;
         if (n.y > laneH + 20) {
           n.el.remove();
@@ -748,9 +749,9 @@
       lastSpawn = startTime;
       lastGifSwitch = startTime;
 
-      if (customAudio) {
-        customAudio.currentTime = 0;
-        customAudio.play().catch(() => startSynthBGM());
+      if (bgmAudio) {
+        bgmAudio.currentTime = 0;
+        bgmAudio.play().catch(() => startSynthBGM());
       } else {
         startSynthBGM();
       }
