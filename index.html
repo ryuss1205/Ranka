@@ -16,11 +16,19 @@
       touch-action: manipulation;
     }
 
-    /* Animated Stage Background */
+    /* Stage Background & Fever Effect */
     .stage-bg {
       position: fixed; inset: 0; z-index: 0;
       background: radial-gradient(circle at 50% 20%, #5b288f 0%, #2a1046 52%, #130622 100%);
-      overflow: hidden;
+      transition: background 0.4s ease; overflow: hidden;
+    }
+    .stage-bg.fever {
+      background: radial-gradient(circle at 50% 20%, #ff85c0 0%, #6a1b9a 48%, #240836 100%);
+      animation: feverPulse 0.444s ease-in-out infinite alternate;
+    }
+    @keyframes feverPulse {
+      from { filter: brightness(1); }
+      to { filter: brightness(1.25); }
     }
     .spotlight {
       position: absolute; top: -20%; width: 55%; height: 120%;
@@ -37,10 +45,10 @@
       margin: 0 auto; display: flex; flex-direction: column; overflow: hidden;
     }
 
-    /* Top Language Toggle */
+    /* Language Toggle */
     .lang-bar {
-      position: absolute; top: 12px; right: 12px; z-index: 50;
-      display: flex; gap: 4px; background: rgba(20, 6, 38, 0.65);
+      position: absolute; top: 10px; right: 12px; z-index: 50;
+      display: flex; gap: 4px; background: rgba(20, 6, 38, 0.68);
       border: 1px solid rgba(255, 222, 122, 0.45); border-radius: 999px; padding: 3px;
       backdrop-filter: blur(8px);
     }
@@ -52,128 +60,123 @@
       background: linear-gradient(135deg, #ffe066, #ff99cc); color: #2b0b42;
     }
 
-    /* Screens */
     .screen { display: none; flex-direction: column; width: 100%; height: 100%; position: relative; }
     .screen.active { display: flex; }
 
     /* ===== START SCREEN ===== */
     #startScreen {
       justify-content: space-between; align-items: center;
-      padding: 52px 20px 26px; text-align: center;
+      padding: 46px 18px 20px; text-align: center;
     }
     .hero-badge {
-      display: inline-block; padding: 4px 14px; border-radius: 999px;
+      display: inline-block; padding: 3px 12px; border-radius: 999px;
       background: rgba(255, 224, 102, 0.18); border: 1px solid rgba(255, 224, 102, 0.55);
-      color: #ffe885; font-size: 12px; font-weight: 700; letter-spacing: 0.05em;
+      color: #ffe885; font-size: 11px; font-weight: 700; letter-spacing: 0.05em;
     }
     .hero-title {
-      font-size: 28px; font-weight: 900; margin: 8px 0 4px;
+      font-size: 26px; font-weight: 900; margin: 6px 0 2px;
       background: linear-gradient(90deg, #fff6b7, #ffc2e2, #ffe066);
       -webkit-background-clip: text; -webkit-text-fill-color: transparent;
-      text-shadow: 0 2px 14px rgba(255, 160, 220, 0.35);
     }
-    .hero-sub { font-size: 13px; color: #e8d8ff; opacity: 0.9; margin: 0; }
+    .hero-sub { font-size: 12px; color: #e8d8ff; opacity: 0.9; margin: 0; }
 
     .char-preview-wrap {
-      position: relative; width: 210px; height: 260px; margin: 10px auto;
-      border-radius: 24px; padding: 5px;
+      position: relative; width: 180px; height: 220px; margin: 6px auto;
+      border-radius: 22px; padding: 4px;
       background: linear-gradient(135deg, #ffe066, #ff85c0, #b366ff);
-      box-shadow: 0 0 32px rgba(255, 133, 192, 0.45);
+      box-shadow: 0 0 28px rgba(255, 133, 192, 0.45);
     }
     .char-preview-wrap img {
-      width: 100%; height: 100%; object-fit: cover; border-radius: 20px; display: block;
+      width: 100%; height: 100%; object-fit: cover; border-radius: 18px; display: block;
       background: #2a1046;
     }
     .char-preview-tag {
       position: absolute; bottom: -10px; left: 50%; transform: translateX(-50%);
       background: #2a1046; border: 1.5px solid #ffe066; color: #ffe066;
-      font-size: 11px; font-weight: 700; padding: 3px 12px; border-radius: 999px; white-space: nowrap;
+      font-size: 10px; font-weight: 700; padding: 2px 10px; border-radius: 999px; white-space: nowrap;
     }
 
-    .audio-picker {
-      display: flex; flex-direction: column; align-items: center; gap: 6px; margin-bottom: 6px;
+    .settings-box {
+      width: 100%; max-width: 340px; background: rgba(20, 6, 38, 0.6);
+      border: 1px solid rgba(255, 224, 102, 0.3); border-radius: 16px;
+      padding: 8px 12px; display: flex; flex-direction: column; gap: 6px;
     }
+    .offset-row {
+      display: flex; align-items: center; justify-content: space-between;
+      font-size: 11px; color: #e8d8ff; gap: 8px;
+    }
+    .offset-row input[type="range"] { flex: 1; accent-color: #ffe066; }
     .audio-label {
       font-size: 11px; color: #d8c2f8; background: rgba(255,255,255,0.08);
-      border: 1px dashed rgba(255,224,102,0.5); padding: 6px 14px; border-radius: 999px;
-      cursor: pointer; transition: background 0.2s;
+      border: 1px dashed rgba(255,224,102,0.5); padding: 5px 12px; border-radius: 999px;
+      cursor: pointer; display: inline-block;
     }
-    .audio-label:hover { background: rgba(255,255,255,0.16); }
     #bgmInput { display: none; }
-    #bgmStatus { font-size: 11px; color: #ffe066; min-height: 15px; }
+    #bgmStatus { font-size: 10px; color: #ffe066; }
 
     .btn-start {
-      width: 100%; max-width: 300px; padding: 15px 0; border: none; border-radius: 999px;
+      width: 100%; max-width: 300px; padding: 14px 0; border: none; border-radius: 999px;
       background: linear-gradient(90deg, #ffe066, #ff85c0); color: #2b0b42;
       font-size: 18px; font-weight: 900; cursor: pointer;
-      box-shadow: 0 6px 0 #b84b86, 0 10px 26px rgba(255, 133, 192, 0.5);
-      transition: transform 0.1s;
+      box-shadow: 0 5px 0 #b84b86, 0 8px 22px rgba(255, 133, 192, 0.5);
     }
-    .btn-start:active { transform: translateY(3px); box-shadow: 0 3px 0 #b84b86; }
+    .btn-start:active { transform: translateY(3px); box-shadow: 0 2px 0 #b84b86; }
 
     /* ===== GAME SCREEN ===== */
     #gameScreen { overflow: hidden; }
-
     .hud {
       display: flex; justify-content: space-between; align-items: center;
-      padding: 12px 14px 6px; z-index: 20;
+      padding: 10px 12px 5px; z-index: 20; gap: 6px;
     }
     .hud-box {
-      background: rgba(20, 6, 38, 0.65); border: 1px solid rgba(255, 224, 102, 0.4);
-      border-radius: 14px; padding: 5px 12px; min-width: 72px; text-align: center;
-      backdrop-filter: blur(6px);
+      background: rgba(20, 6, 38, 0.7); border: 1px solid rgba(255, 224, 102, 0.4);
+      border-radius: 12px; padding: 4px 10px; min-width: 68px; text-align: center;
     }
-    .hud-label { font-size: 9px; color: #e2d4f5; font-weight: 700; letter-spacing: 0.04em; }
-    .hud-val { font-size: 16px; font-weight: 900; color: #ffe066; line-height: 1.2; }
+    .hud-label { font-size: 9px; color: #e2d4f5; font-weight: 700; }
+    .hud-val { font-size: 15px; font-weight: 900; color: #ffe066; line-height: 1.2; }
+    #feverBadge {
+      display: none; font-size: 10px; font-weight: 900; color: #2b0b42;
+      background: linear-gradient(90deg, #ffe066, #ff85c0);
+      padding: 2px 10px; border-radius: 999px; margin: 0 auto 4px;
+      box-shadow: 0 0 12px #ffe066;
+    }
+    #feverBadge.active { display: inline-block; }
     .progress-wrap {
-      margin: 0 14px 6px; height: 6px; border-radius: 999px;
+      margin: 0 12px 4px; height: 5px; border-radius: 999px;
       background: rgba(255,255,255,0.16); overflow: hidden; z-index: 20;
     }
-    .progress-bar {
-      height: 100%; width: 0%;
-      background: linear-gradient(90deg, #ffe066, #ff85c0);
-      transition: width 0.1s linear;
-    }
+    .progress-bar { height: 100%; width: 0%; background: linear-gradient(90deg, #ffe066, #ff85c0); }
 
-    /* Dancing GIF Stage Backdrop inside Game */
-    .stage-area {
-      position: relative; flex: 1; display: flex; flex-direction: column; overflow: hidden;
-    }
+    .stage-area { position: relative; flex: 1; display: flex; flex-direction: column; overflow: hidden; }
     .dance-backdrop {
       position: absolute; inset: 0; display: flex; justify-content: center; align-items: center;
-      pointer-events: none; z-index: 1; overflow: hidden;
+      pointer-events: none; z-index: 1;
     }
     .dance-gif {
-      height: 92%; max-width: 96%; object-fit: contain; border-radius: 24px;
-      opacity: 0.92;
-      filter: drop-shadow(0 0 24px rgba(255, 180, 230, 0.45));
+      height: 92%; max-width: 96%; object-fit: contain; border-radius: 22px;
+      opacity: 0.92; filter: drop-shadow(0 0 22px rgba(255, 180, 230, 0.45));
       transition: transform 0.08s ease-out;
     }
-    .dance-gif.bounce {
-      transform: scale(1.06) translateY(-4px);
-    }
+    .dance-gif.bounce { transform: scale(1.06) translateY(-4px); }
     .stage-vignette {
       position: absolute; inset: 0; z-index: 2; pointer-events: none;
-      background: linear-gradient(180deg, rgba(20,6,38,0.25) 0%, rgba(20,6,38,0.18) 55%, rgba(16,4,30,0.82) 100%);
+      background: linear-gradient(180deg, rgba(20,6,38,0.22) 0%, rgba(20,6,38,0.15) 55%, rgba(16,4,30,0.82) 100%);
     }
 
-    /* Floating Cheer / Judge Text */
     #judgeText {
-      position: absolute; top: 34%; left: 50%; transform: translateX(-50%);
-      z-index: 25; text-align: center; pointer-events: none; opacity: 0;
-      transition: opacity 0.15s;
+      position: absolute; top: 32%; left: 50%; transform: translateX(-50%);
+      z-index: 25; text-align: center; pointer-events: none; opacity: 0; transition: opacity 0.14s;
     }
     #judgeText .j-main {
-      font-size: 28px; font-weight: 900; color: #ffe066;
-      text-shadow: 0 2px 10px rgba(0,0,0,0.8), 0 0 18px #ff85c0;
+      font-size: 26px; font-weight: 900; color: #ffe066;
+      text-shadow: 0 2px 10px rgba(0,0,0,0.85), 0 0 16px #ff85c0;
     }
     #judgeText .j-sub {
-      font-size: 13px; font-weight: 700; color: #fff;
-      background: rgba(255, 105, 180, 0.78); padding: 2px 10px; border-radius: 999px;
-      display: inline-block; margin-top: 2px;
+      font-size: 12px; font-weight: 700; color: #fff;
+      background: rgba(255, 105, 180, 0.85); padding: 2px 10px; border-radius: 999px;
+      display: inline-block; margin-top: 2px; white-space: nowrap;
     }
 
-    /* 3-Lane Rhythm Field */
     .lanes-wrap {
       position: relative; z-index: 10; flex: 1; display: grid; grid-template-columns: repeat(3, 1fr);
       width: 100%; padding: 0 10px;
@@ -184,19 +187,17 @@
     }
     .lane-flash {
       position: absolute; inset: 0;
-      background: linear-gradient(0deg, rgba(255, 224, 102, 0.35), transparent 60%);
-      opacity: 0; transition: opacity 0.12s; pointer-events: none;
+      background: linear-gradient(0deg, rgba(255, 224, 102, 0.38), transparent 60%);
+      opacity: 0; transition: opacity 0.1s; pointer-events: none;
     }
     .lane-flash.active { opacity: 1; }
 
     .note {
       position: absolute; left: 50%; transform: translateX(-50%);
-      width: 58px; height: 58px; border-radius: 50%;
+      width: 56px; height: 56px; border-radius: 50%;
       display: flex; justify-content: center; align-items: center;
-      font-size: 26px; font-weight: 900;
-      box-shadow: 0 0 16px rgba(255, 133, 192, 0.7);
-      border: 2.5px solid #fff;
-      will-change: top;
+      font-size: 25px; font-weight: 900; border: 2.5px solid #fff;
+      box-shadow: 0 0 14px rgba(255, 133, 192, 0.7); will-change: top;
     }
     .note.n-heart { background: linear-gradient(135deg, #ff7eb3, #ff2e88); }
     .note.n-star  { background: linear-gradient(135deg, #ffe066, #ff9f1c); }
@@ -206,97 +207,91 @@
       border-color: #ff69b4; box-shadow: 0 0 22px #ffe066;
     }
 
-    /* Hit Line & Touch Buttons */
     .hit-zone {
-      position: relative; z-index: 20; padding: 0 10px 18px;
-      background: linear-gradient(0deg, rgba(19,6,34,0.92), rgba(19,6,34,0.2));
+      position: relative; z-index: 20; padding: 0 10px 16px;
+      background: linear-gradient(0deg, rgba(19,6,34,0.94), rgba(19,6,34,0.2));
     }
     .hit-line {
       height: 4px; width: 100%; border-radius: 999px; margin-bottom: 10px;
       background: linear-gradient(90deg, #ff85c0, #ffe066, #ff85c0);
-      box-shadow: 0 0 14px #ffe066;
+      box-shadow: 0 0 12px #ffe066;
     }
-    .pad-grid {
-      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
-    }
+    .pad-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
     .pad-btn {
-      height: 68px; border-radius: 18px;
-      border: 2px solid rgba(255, 224, 102, 0.65);
-      background: rgba(58, 22, 99, 0.78);
-      color: #fff; font-size: 26px; font-weight: 900;
+      height: 66px; border-radius: 16px; border: 2px solid rgba(255, 224, 102, 0.65);
+      background: rgba(58, 22, 99, 0.8); color: #fff; font-size: 25px; font-weight: 900;
       display: flex; flex-direction: column; justify-content: center; align-items: center;
-      cursor: pointer; backdrop-filter: blur(6px);
-      box-shadow: 0 4px 0 rgba(255, 133, 192, 0.45);
-      transition: transform 0.06s, background 0.06s;
+      cursor: pointer; box-shadow: 0 4px 0 rgba(255, 133, 192, 0.45);
     }
-    .pad-btn span.key-hint { font-size: 10px; color: #ffe066; font-weight: 700; margin-top: 1px; }
+    .pad-btn span.key-hint { font-size: 10px; color: #ffe066; font-weight: 700; }
     .pad-btn:active, .pad-btn.pressed {
       transform: translateY(3px) scale(0.97);
-      background: linear-gradient(135deg, #ffe066, #ff85c0);
-      color: #2b0b42;
+      background: linear-gradient(135deg, #ffe066, #ff85c0); color: #2b0b42;
     }
 
-    /* Particles */
     .particle {
       position: fixed; pointer-events: none; z-index: 40; font-size: 18px;
-      animation: burst 0.65s ease-out forwards;
+      animation: burst 0.6s ease-out forwards;
     }
     @keyframes burst {
       0% { opacity: 1; transform: translate(0, 0) scale(1); }
-      100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(0.4); }
+      100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(0.35); }
     }
 
-    /* ===== RESULT SCREEN ===== */
+    /* ===== RESULT SCREEN (Envelope Reveal) ===== */
     #resultScreen {
-      justify-content: center; align-items: center; padding: 20px; text-align: center; gap: 14px;
+      justify-content: center; align-items: center; padding: 18px; text-align: center;
     }
     .result-card {
-      width: 100%; background: rgba(28, 9, 48, 0.88);
-      border: 2px solid #ffe066; border-radius: 26px; padding: 20px 18px;
-      box-shadow: 0 0 36px rgba(255, 133, 192, 0.4);
-      backdrop-filter: blur(10px);
+      width: 100%; background: rgba(28, 9, 48, 0.9);
+      border: 2px solid #ffe066; border-radius: 24px; padding: 18px 16px;
+      box-shadow: 0 0 32px rgba(255, 133, 192, 0.4);
     }
     .result-rank {
-      font-size: 46px; font-weight: 900; line-height: 1;
+      font-size: 42px; font-weight: 900; line-height: 1;
       background: linear-gradient(180deg, #fff6b7, #ff99cc);
-      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
-      margin: 4px 0;
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin: 4px 0;
     }
-    .stats-row {
-      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 14px 0;
-    }
-    .stat-box {
-      background: rgba(255,255,255,0.08); border-radius: 14px; padding: 8px 4px;
-    }
+    .stats-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 12px 0; }
+    .stat-box { background: rgba(255,255,255,0.08); border-radius: 12px; padding: 7px 4px; }
     .stat-box .s-k { font-size: 10px; color: #dfc9ff; }
-    .stat-box .s-v { font-size: 18px; font-weight: 900; color: #ffe066; }
+    .stat-box .s-v { font-size: 17px; font-weight: 900; color: #ffe066; }
 
-    .letter-box {
-      text-align: left; background: #fff9f0; color: #3b1d4a;
-      border-radius: 18px; padding: 14px 16px; margin-top: 10px;
-      border: 2px solid #ffb3d9; box-shadow: inset 0 0 12px rgba(255, 182, 217, 0.35);
-      max-height: 220px; overflow-y: auto;
+    .envelope-btn {
+      width: 100%; padding: 18px 12px; border-radius: 18px;
+      border: 2px dashed #ffe066; background: rgba(255, 133, 192, 0.16);
+      color: #ffe885; font-size: 15px; font-weight: 900; cursor: pointer;
+      animation: envelopeGlow 1.3s ease-in-out infinite alternate;
     }
+    @keyframes envelopeGlow {
+      from { transform: scale(1); box-shadow: 0 0 8px rgba(255,224,102,0.3); }
+      to { transform: scale(1.02); box-shadow: 0 0 20px rgba(255,133,192,0.65); }
+    }
+    .letter-box {
+      display: none; text-align: left; background: #fff9f0; color: #3b1d4a;
+      border-radius: 16px; padding: 14px 15px; margin-top: 8px;
+      border: 2px solid #ffb3d9; max-height: 210px; overflow-y: auto;
+    }
+    .letter-box.open { display: block; animation: fadeIn 0.35s ease-out; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
     .letter-title { font-size: 13px; font-weight: 900; color: #c2185b; margin-bottom: 6px; }
     .letter-body { font-size: 13px; line-height: 1.65; white-space: pre-line; margin: 0; }
     .letter-from { text-align: right; font-size: 12px; font-weight: 900; color: #6a1b9a; margin-top: 8px; }
 
     .btn-retry {
-      width: 100%; padding: 13px 0; border: none; border-radius: 999px; margin-top: 14px;
+      width: 100%; padding: 13px 0; border: none; border-radius: 999px; margin-top: 12px;
       background: linear-gradient(90deg, #ffe066, #ff85c0); color: #2b0b42;
-      font-size: 16px; font-weight: 900; cursor: pointer;
-      box-shadow: 0 4px 0 #b84b86;
+      font-size: 15px; font-weight: 900; cursor: pointer; box-shadow: 0 4px 0 #b84b86;
     }
   </style>
 </head>
 <body>
-  <div class="stage-bg">
+  <div class="stage-bg" id="stageBg">
     <div class="spotlight left"></div>
     <div class="spotlight right"></div>
   </div>
 
   <div class="app">
-    <!-- Language Switcher -->
     <div class="lang-bar">
       <button type="button" class="lang-btn active" data-lang="ja">JP</button>
       <button type="button" class="lang-btn" data-lang="ko">KR</button>
@@ -311,14 +306,21 @@
       </div>
 
       <div class="char-preview-wrap">
-        <img id="previewGif" src="Ranka%201.gif" alt="Ranka" />
+        <img src="Ranka%201.gif" alt="Ranka" />
         <div class="char-preview-tag" id="tPreviewTag">🐾 プク・ポコ 応援エディション</div>
       </div>
 
-      <div class="audio-picker">
-        <label for="bgmInput" class="audio-label" id="tAudioLabel">🎵 他のMP3に変更（基本: RANKA - ブーシャカラカ）</label>
-        <input type="file" id="bgmInput" accept="audio/*" />
-        <div id="bgmStatus">♪ RANKA - ブーシャカラカ.mp3</div>
+      <div class="settings-box">
+        <div class="offset-row">
+          <span id="tOffsetLbl">シン크/오프셋</span>
+          <input type="range" id="offsetSlider" min="-0.5" max="0.5" step="0.02" value="0" />
+          <span id="offsetVal" style="width:44px;text-align:right;color:#ffe066;font-weight:700;">0.00s</span>
+        </div>
+        <div>
+          <label for="bgmInput" class="audio-label" id="tAudioLabel">🎵 他のMP3に変更</label>
+          <input type="file" id="bgmInput" accept="audio/*" />
+          <div id="bgmStatus">♪ RANKA - ブーシャカラカ.mp3</div>
+        </div>
       </div>
 
       <button type="button" class="btn-start" id="startBtn">ライブスタート！</button>
@@ -327,43 +329,31 @@
     <!-- 2. GAME SCREEN -->
     <section id="gameScreen" class="screen">
       <div class="hud">
-        <div class="hud-box">
-          <div class="hud-label" id="tScoreLbl">SCORE</div>
-          <div class="hud-val" id="scoreVal">0</div>
-        </div>
-        <div class="hud-box">
-          <div class="hud-label" id="tComboLbl">COMBO</div>
-          <div class="hud-val" id="comboVal">0</div>
-        </div>
-        <div class="hud-box">
-          <div class="hud-label" id="tTimeLbl">TIME</div>
-          <div class="hud-val" id="timeVal">40s</div>
-        </div>
+        <div class="hud-box"><div class="hud-label" id="tScoreLbl">SCORE</div><div class="hud-val" id="scoreVal">0</div></div>
+        <div class="hud-box"><div class="hud-label" id="tComboLbl">COMBO</div><div class="hud-val" id="comboVal">0</div></div>
+        <div class="hud-box"><div class="hud-label" id="tTimeLbl">TIME</div><div class="hud-val" id="timeVal">45s</div></div>
       </div>
+      <div style="text-align:center;"><span id="feverBadge">✨ FEVER TIME ×2 ✨</span></div>
       <div class="progress-wrap"><div class="progress-bar" id="progressBar"></div></div>
 
       <div class="stage-area">
-        <!-- Dancing GIF Stage -->
         <div class="dance-backdrop">
           <img id="danceGif" class="dance-gif" src="Ranka%201.gif" alt="Ranka Dancing" />
         </div>
         <div class="stage-vignette"></div>
 
-        <!-- Judge & Cheer Text -->
         <div id="judgeText">
           <div class="j-main" id="jMain">PERFECT!</div>
           <div class="j-sub" id="jSub">キラキラ！</div>
         </div>
 
-        <!-- 3 Lanes -->
-        <div class="lanes-wrap" id="lanesWrap">
+        <div class="lanes-wrap">
           <div class="lane" data-lane="0"><div class="lane-flash"></div></div>
           <div class="lane" data-lane="1"><div class="lane-flash"></div></div>
           <div class="lane" data-lane="2"><div class="lane-flash"></div></div>
         </div>
       </div>
 
-      <!-- Hit Zone & Pads -->
       <div class="hit-zone">
         <div class="hit-line"></div>
         <div class="pad-grid">
@@ -385,7 +375,8 @@
           <div class="stat-box"><div class="s-k" id="tPerfects">PERFECT</div><div class="s-v" id="finalPerfect">0</div></div>
         </div>
 
-        <div class="letter-box">
+        <button type="button" class="envelope-btn" id="openLetterBtn">💌 手紙を開く（タップしてね♡）</button>
+        <div class="letter-box" id="letterBox">
           <div class="letter-title" id="tLetterTitle">💌 らんかへ</div>
           <p class="letter-body" id="tLetterBody"></p>
           <div class="letter-from" id="tLetterFrom">From. サンヨルさん</div>
@@ -397,82 +388,86 @@
   </div>
 
   <script>
-    // ====== 4개의 GIF 파일 목록 (깃허브 파일명과 정확히 일치) ======
-    const RANKA_GIFS = [
-      'Ranka 1.gif',
-      'Ranka 2.gif',
-      'Ranka 3.gif',
-      'Ranka 4.gif'
-    ].map(f => encodeURI(f));
+    // ★★★ [여기에서 박자/패턴 수정] ★★★
+    const BPM = 135;            // 노래 속도 (BPM)
+    const START_OFFSET = 7.0;   // 첫 번째 박자가 시작되는 시간 (초)
+    const FALL_TIME = 1.65;     // 노트가 위에서 판정선까지 떨어지는 시간 (초)
 
-    // Preload all 4 GIFs
-    RANKA_GIFS.forEach(src => {
-      const img = new Image();
-      img.src = src;
-    });
+    // 1마디(4박자) 단위 패턴: 0,1,2,3 = 정박 / 0.5,1.5,2.5,3.5 = 반박(엇박)
+    const PATTERNS = {
+      intro:  [0, 2],                         // 인트로 (여유 있게)
+      basic:  [0, 1, 2, 3],                   // 기본 정박 (쿵-쿵-쿵-쿵)
+      bouncy: [0, 1, 1.5, 2, 3, 3.5],         // 통통 튀는 반박 섞기
+      chorus: [0, 0.5, 1, 2, 2.5, 3, 3.5],    // 하이라이트 신나는 연타
+      pause:  [0, 2, 3.5]                     // 살짝 쉬었다 치는 구간
+    };
 
-    // ====== 기본 BGM 파일 (깃허브에 올린 일본어 파일명, encodeURI로 안전 처리) ======
+    // 노래 흐름대로 마디 배치 (원하는 순서로 추가/변경 가능)
+    const SONG_FLOW = [
+      'intro', 'basic', 'basic', 'bouncy',
+      'bouncy', 'chorus', 'chorus', 'pause',
+      'bouncy', 'chorus', 'chorus', 'chorus',
+      'basic', 'bouncy', 'chorus', 'chorus',
+      'basic', 'basic', 'chorus', 'chorus'
+    ];
+    // ★★★ [박자/패턴 수정 영역 끝] ★★★
+
+    const RANKA_GIFS = ['Ranka 1.gif', 'Ranka 2.gif', 'Ranka 3.gif', 'Ranka 4.gif'].map(f => encodeURI(f));
+    RANKA_GIFS.forEach(src => { const img = new Image(); img.src = src; });
     const DEFAULT_BGM_FILE = 'RANKA - ブーシャカラカ.mp3';
 
-    // ====== 다국어 텍스트 ======
     const I18N = {
       ja: {
-        badge: 'SPECIAL RHYTHM LIVE',
-        title: '令和のらんか♡',
+        badge: 'SPECIAL RHYTHM LIVE', title: '令和のらんか♡',
         sub: 'プク＆ポコと一緒の応援リズムゲーム！',
         previewTag: '🐾 プク・ポコ 応援エディション',
-        audioLabel: '🎵 他のMP3に変更（基本: RANKA - ブーシャカラカ）',
+        offsetLbl: 'タイミング調整',
+        audioLabel: '🎵 他のMP3に変更',
         startBtn: 'ライブスタート！',
-        scoreLbl: 'SCORE',
-        comboLbl: 'COMBO',
-        timeLbl: 'TIME',
-        clearBadge: 'LIVE CLEAR! ♡',
-        finalScore: 'SCORE',
-        maxCombo: 'MAX COMBO',
-        perfects: 'PERFECT',
+        scoreLbl: 'SCORE', comboLbl: 'COMBO', timeLbl: 'TIME',
+        clearBadge: 'LIVE CLEAR! ♡', finalScore: 'SCORE', maxCombo: 'MAX COMBO', perfects: 'PERFECT',
+        openLetter: '💌 手紙を開く（タップしてね♡）',
         letterTitle: '💌 らんかへ',
         letterBody:
           'いつも明るい笑顔と素敵なステージで、たくさんの元気を届けてくれて本当にありがとう！\n\n可愛いプクとポコと一緒に、これからも毎日がキラキラ輝く幸せな時間でありますように。\n\nどんな時もずっと応援しているよ。令和のらんか、最高！',
         letterFrom: 'From. サンヨルさん',
         retryBtn: 'もう一回ライブする！',
-        cheers: ['らんか最高！', 'キラキラ！', 'プク＆ポコ！', '大好き！', 'かわいい！', 'ナイスライブ！']
+        cheers: ['らんか最高！', 'キラキラ！', '大好き！', 'かわいい！', 'ナイスライブ！'],
+        dogCheers: ['プクも応援してるよ！🐾', 'ポコも大好き！🐾', 'プク＆ポコ Bonus!🐾']
       },
       ko: {
-        badge: '스페셜 리듬 라이브',
-        title: '레이와의 란카♡',
+        badge: '스페셜 리듬 라이브', title: '레이와의 란카♡',
         sub: '푸쿠 & 포코와 함께하는 응원 리듬게임!',
         previewTag: '🐾 푸쿠·포코 응원 에디션',
-        audioLabel: '🎵 다른 MP3로 변경 (기본: RANKA - ブーシャカラカ)',
+        offsetLbl: '싱크 미세 조절',
+        audioLabel: '🎵 다른 MP3로 변경',
         startBtn: '라이브 시작!',
-        scoreLbl: '점수',
-        comboLbl: '콤보',
-        timeLbl: '시간',
-        clearBadge: '라이브 클리어! ♡',
-        finalScore: '최종 점수',
-        maxCombo: '최고 콤보',
-        perfects: 'PERFECT',
+        scoreLbl: '점수', comboLbl: '콤보', timeLbl: '시간',
+        clearBadge: '라이브 클리어! ♡', finalScore: '최종 점수', maxCombo: '최고 콤보', perfects: 'PERFECT',
+        openLetter: '💌 편지 봉투 열기 (터치해줘♡)',
         letterTitle: '💌 란카에게',
         letterBody:
           '언제나 밝은 미소와 멋진 무대로 큰 에너지를 선물해 줘서 정말 고마워!\n\n사랑스러운 푸쿠와 포코와 함께 앞으로도 매일이 반짝이고 행복한 날들로 가득하길 바랄게.\n\n언제 어디서나 항상 응원하고 있어. 란카 최고야!',
         letterFrom: 'From. 상요루상',
-        retryBtn: '한 번 더 플레이하기!'
+        retryBtn: '한 번 더 플레이하기!',
+        cheers: ['란카 최고!', '반짝반짝!', '사랑해!', '너무 귀여워!', '나이스 라이브!'],
+        dogCheers: ['푸쿠도 응원해!🐾', '포코도 사랑해!🐾', '푸쿠&포코 보너스!🐾']
       }
     };
-    I18N.ko.cheers = ['란카 최고!', '반짝반짝!', '푸쿠 & 포코!', '사랑해!', '너무 귀여워!', '나이스 라이브!'];
 
     let lang = 'ja';
+    let userOffset = 0;
     let currentGifIdx = 0;
 
     function applyLang(newLang) {
       lang = newLang;
       const t = I18N[lang];
-      document.querySelectorAll('.lang-btn').forEach(b => {
-        b.classList.toggle('active', b.dataset.lang === lang);
-      });
+      document.querySelectorAll('.lang-btn').forEach(b => b.classList.toggle('active', b.dataset.lang === lang));
       document.getElementById('tBadge').textContent = t.badge;
       document.getElementById('tTitle').textContent = t.title;
       document.getElementById('tSub').textContent = t.sub;
       document.getElementById('tPreviewTag').textContent = t.previewTag;
+      document.getElementById('tOffsetLbl').textContent = t.offsetLbl;
       document.getElementById('tAudioLabel').textContent = t.audioLabel;
       document.getElementById('startBtn').textContent = t.startBtn;
       document.getElementById('tScoreLbl').textContent = t.scoreLbl;
@@ -482,313 +477,263 @@
       document.getElementById('tFinalScore').textContent = t.finalScore;
       document.getElementById('tMaxCombo').textContent = t.maxCombo;
       document.getElementById('tPerfects').textContent = t.perfects;
+      document.getElementById('openLetterBtn').textContent = t.openLetter;
       document.getElementById('tLetterTitle').textContent = t.letterTitle;
       document.getElementById('tLetterBody').textContent = t.letterBody;
       document.getElementById('tLetterFrom').textContent = t.letterFrom;
       document.getElementById('retryBtn').textContent = t.retryBtn;
     }
-
-    document.querySelectorAll('.lang-btn').forEach(btn => {
-      btn.addEventListener('click', () => applyLang(btn.dataset.lang));
-    });
+    document.querySelectorAll('.lang-btn').forEach(btn => btn.addEventListener('click', () => applyLang(btn.dataset.lang)));
     applyLang('ja');
 
-    // ====== Audio (Default GitHub MP3 + Local Override + Synth Fallback) ======
-    let bgmAudio = new Audio(encodeURI(DEFAULT_BGM_FILE));
-    bgmAudio.volume = 0.75;
-    bgmAudio.preload = 'auto';
+    const offsetSlider = document.getElementById('offsetSlider');
+    offsetSlider.addEventListener('input', () => {
+      userOffset = parseFloat(offsetSlider.value);
+      document.getElementById('offsetVal').textContent = `${userOffset >= 0 ? '+' : ''}${userOffset.toFixed(2)}s`;
+    });
 
+    // Audio Setup
+    let bgmAudio = new Audio(encodeURI(DEFAULT_BGM_FILE));
+    bgmAudio.volume = 0.78; bgmAudio.preload = 'auto';
+    let useAudioClock = false;
     let audioCtx = null;
-    let synthTimer = null;
 
     document.getElementById('bgmInput').addEventListener('change', e => {
-      const file = e.target.files[0];
-      if (!file) return;
-      if (bgmAudio) { bgmAudio.pause(); }
-      const url = URL.createObjectURL(file);
-      bgmAudio = new Audio(url);
-      bgmAudio.volume = 0.75;
+      const file = e.target.files[0]; if (!file) return;
+      if (bgmAudio) bgmAudio.pause();
+      bgmAudio = new Audio(URL.createObjectURL(file));
+      bgmAudio.volume = 0.78;
       document.getElementById('bgmStatus').textContent = `♪ ${file.name}`;
     });
 
-    function ensureAudioCtx() {
+    function playHitSfx(isPaw) {
       if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
       if (audioCtx.state === 'suspended') audioCtx.resume();
-    }
-
-    function playHitSfx(isPaw) {
-      ensureAudioCtx();
       const now = audioCtx.currentTime;
       const osc = audioCtx.createOscillator();
       const gain = audioCtx.createGain();
       osc.type = isPaw ? 'triangle' : 'sine';
       osc.frequency.setValueAtTime(isPaw ? 1046.5 : 880, now);
-      osc.frequency.exponentialRampToValueAtTime(isPaw ? 1568 : 1318.5, now + 0.09);
-      gain.gain.setValueAtTime(0.18, now);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+      osc.frequency.exponentialRampToValueAtTime(isPaw ? 1568 : 1318.5, now + 0.08);
+      gain.gain.setValueAtTime(0.16, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.13);
       osc.connect(gain); gain.connect(audioCtx.destination);
-      osc.start(now); osc.stop(now + 0.15);
+      osc.start(now); osc.stop(now + 0.14);
     }
 
-    function startSynthBGM() {
-      ensureAudioCtx();
-      const melody = [523.25, 659.25, 783.99, 659.25, 880.0, 783.99, 659.25, 587.33,
-                      523.25, 587.33, 659.25, 783.99, 1046.5, 987.77, 880.0, 783.99];
-      let step = 0;
-      synthTimer = setInterval(() => {
-        if (!isPlaying) return;
-        const now = audioCtx.currentTime;
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
-        osc.type = 'triangle';
-        osc.frequency.setValueAtTime(melody[step % melody.length], now);
-        gain.gain.setValueAtTime(0.07, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
-        osc.connect(gain); gain.connect(audioCtx.destination);
-        osc.start(now); osc.stop(now + 0.23);
-        step++;
-      }, 240);
+    // Build Chart from PATTERNS & SONG_FLOW
+    function buildChart() {
+      const beatSec = 60 / BPM;
+      const list = [];
+      let prevLane = -1;
+      SONG_FLOW.forEach((name, barIdx) => {
+        const pattern = PATTERNS[name] || PATTERNS.basic;
+        pattern.forEach(beatInBar => {
+          const targetTime = START_OFFSET + (barIdx * 4 + beatInBar) * beatSec;
+          let lane = Math.floor(Math.random() * 3);
+          if (lane === prevLane && beatInBar % 1 === 0) lane = (lane + 1) % 3;
+          prevLane = lane;
+          const isPaw = (beatInBar % 1 !== 0 && Math.random() < 0.28) || Math.random() < 0.1;
+          list.push({ targetTime, lane, isPaw, spawned: false, hit: false, missed: false, el: null });
+        });
+      });
+      return list;
     }
 
-    function stopBGM() {
-      if (bgmAudio) { bgmAudio.pause(); bgmAudio.currentTime = 0; }
-      if (synthTimer) { clearInterval(synthTimer); synthTimer = null; }
-    }
+    let chart = [];
+    let totalDuration = 45;
+    let isPlaying = false;
+    let score = 0, combo = 0, maxCombo = 0, perfectCount = 0;
+    let startWallTime = 0, lastGifSwitch = 0, rafId = null;
 
-    // ====== Game Logic ======
-    const GAME_DURATION = 40;
     const LANE_ICONS = ['💖', '⭐', '👑'];
     const LANE_CLASSES = ['n-heart', 'n-star', 'n-crown'];
-
-    let isPlaying = false;
-    let score = 0;
-    let combo = 0;
-    let maxCombo = 0;
-    let perfectCount = 0;
-    let startTime = 0;
-    let lastSpawn = 0;
-    let lastGifSwitch = 0;
-    let rafId = null;
-    let notes = [];
-
-    const danceGifEl = document.getElementById('danceGif');
     const lanes = Array.from(document.querySelectorAll('.lane'));
-    const judgeEl = document.getElementById('judgeText');
-    const jMainEl = document.getElementById('jMain');
-    const jSubEl = document.getElementById('jSub');
+    const danceGifEl = document.getElementById('danceGif');
+    const stageBgEl = document.getElementById('stageBg');
+    const feverBadgeEl = document.getElementById('feverBadge');
     let judgeTimer = null;
 
     function switchScreen(id) {
       document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
       document.getElementById(id).classList.add('active');
     }
-
-    function setDanceGif(index) {
-      currentGifIdx = index % RANKA_GIFS.length;
+    function setDanceGif(idx) {
+      currentGifIdx = idx % RANKA_GIFS.length;
       danceGifEl.src = RANKA_GIFS[currentGifIdx];
     }
-
     function bounceGif() {
       danceGifEl.classList.remove('bounce');
       void danceGifEl.offsetWidth;
       danceGifEl.classList.add('bounce');
-      setTimeout(() => danceGifEl.classList.remove('bounce'), 120);
+      setTimeout(() => danceGifEl.classList.remove('bounce'), 110);
     }
-
     function showJudge(main, sub) {
-      jMainEl.textContent = main;
-      jSubEl.textContent = sub;
-      judgeEl.style.opacity = '1';
+      document.getElementById('jMain').textContent = main;
+      document.getElementById('jSub').textContent = sub;
+      const el = document.getElementById('judgeText');
+      el.style.opacity = '1';
       clearTimeout(judgeTimer);
-      judgeTimer = setTimeout(() => { judgeEl.style.opacity = '0'; }, 480);
+      judgeTimer = setTimeout(() => { el.style.opacity = '0'; }, 480);
     }
-
     function spawnParticles(laneIdx, isPaw) {
-      const btn = document.querySelector(`.pad-btn[data-lane="${laneIdx}"]`);
-      const rect = btn.getBoundingClientRect();
-      const cx = rect.left + rect.width / 2;
-      const cy = rect.top;
+      const rect = document.querySelector(`.pad-btn[data-lane="${laneIdx}"]`).getBoundingClientRect();
+      const cx = rect.left + rect.width / 2, cy = rect.top;
       const emojis = isPaw ? ['🐾', '✨', '💛', '💖'] : ['✨', '💖', '🌸', '⭐'];
       for (let i = 0; i < 6; i++) {
-        const el = document.createElement('div');
-        el.className = 'particle';
-        el.textContent = emojis[i % emojis.length];
-        el.style.left = `${cx}px`;
-        el.style.top = `${cy}px`;
-        const angle = (Math.random() * Math.PI) + Math.PI;
-        const dist = 40 + Math.random() * 65;
-        el.style.setProperty('--dx', `${Math.cos(angle) * dist}px`);
-        el.style.setProperty('--dy', `${Math.sin(angle) * dist}px`);
-        document.body.appendChild(el);
-        setTimeout(() => el.remove(), 660);
+        const p = document.createElement('div');
+        p.className = 'particle'; p.textContent = emojis[i % emojis.length];
+        p.style.left = `${cx}px`; p.style.top = `${cy}px`;
+        const a = Math.random() * Math.PI + Math.PI, d = 40 + Math.random() * 60;
+        p.style.setProperty('--dx', `${Math.cos(a) * d}px`);
+        p.style.setProperty('--dy', `${Math.sin(a) * d}px`);
+        document.body.appendChild(p);
+        setTimeout(() => p.remove(), 620);
       }
     }
 
-    function spawnNote() {
-      const laneIdx = Math.floor(Math.random() * 3);
-      const isPaw = Math.random() < 0.18;
-      const el = document.createElement('div');
-      el.className = `note ${isPaw ? 'n-paw' : LANE_CLASSES[laneIdx]}`;
-      el.textContent = isPaw ? '🐾' : LANE_ICONS[laneIdx];
-      el.style.top = '-64px';
-      lanes[laneIdx].appendChild(el);
+    function getSongTime() {
+      if (useAudioClock && bgmAudio && !bgmAudio.paused) return bgmAudio.currentTime + userOffset;
+      return ((performance.now() - startWallTime) / 1000) + userOffset;
+    }
 
-      notes.push({
-        lane: laneIdx,
-        el,
-        y: -64,
-        isPaw,
-        hit: false
-      });
+    function updateFever() {
+      const isFever = combo >= 15;
+      stageBgEl.classList.toggle('fever', isFever);
+      feverBadgeEl.classList.toggle('active', isFever);
+      return isFever;
     }
 
     function hitLane(laneIdx) {
       if (!isPlaying) return;
-      const laneEl = lanes[laneIdx];
-      const flash = laneEl.querySelector('.lane-flash');
-      flash.classList.add('active');
-      setTimeout(() => flash.classList.remove('active'), 110);
-
+      const flash = lanes[laneIdx].querySelector('.lane-flash');
+      flash.classList.add('active'); setTimeout(() => flash.classList.remove('active'), 100);
       const pad = document.querySelector(`.pad-btn[data-lane="${laneIdx}"]`);
-      pad.classList.add('pressed');
-      setTimeout(() => pad.classList.remove('pressed'), 100);
+      pad.classList.add('pressed'); setTimeout(() => pad.classList.remove('pressed'), 95);
 
-      const laneH = laneEl.clientHeight;
-      const targetY = laneH - 42;
-
-      let best = null;
-      let bestDist = Infinity;
-      for (const n of notes) {
-        if (n.lane === laneIdx && !n.hit) {
-          const dist = Math.abs(n.y + 29 - targetY);
-          if (dist < bestDist) { bestDist = dist; best = n; }
+      const now = getSongTime();
+      let best = null, bestDiff = Infinity;
+      for (const n of chart) {
+        if (n.lane === laneIdx && n.spawned && !n.hit && !n.missed) {
+          const diff = Math.abs(n.targetTime - now);
+          if (diff < bestDiff) { bestDiff = diff; best = n; }
         }
       }
 
-      if (best && bestDist <= 95) {
-        best.hit = true;
-        best.el.remove();
-        combo++;
-        if (combo > maxCombo) maxCombo = combo;
-
-        const isPerfect = bestDist <= 50;
+      if (best && bestDiff <= 0.22) {
+        best.hit = true; if (best.el) best.el.remove();
+        combo++; if (combo > maxCombo) maxCombo = combo;
+        const isFever = updateFever();
+        const isPerfect = bestDiff <= 0.11;
         if (isPerfect) perfectCount++;
-        const pts = (best.isPaw ? 300 : (isPerfect ? 150 : 80)) + Math.min(combo * 5, 100);
-        score += pts;
+        const base = best.isPaw ? 300 : (isPerfect ? 150 : 80);
+        score += (base + Math.min(combo * 5, 100)) * (isFever ? 2 : 1);
 
         document.getElementById('scoreVal').textContent = score;
         document.getElementById('comboVal').textContent = combo;
 
-        const cheers = I18N[lang].cheers;
+        const t = I18N[lang];
         const msg = best.isPaw
-          ? (lang === 'ja' ? 'プク＆ポコ Bonus!' : '푸쿠&포코 보너스!')
-          : cheers[combo % cheers.length];
+          ? t.dogCheers[Math.floor(Math.random() * t.dogCheers.length)]
+          : t.cheers[combo % t.cheers.length];
         showJudge(isPerfect ? 'PERFECT!' : 'GOOD!', msg);
 
-        playHitSfx(best.isPaw);
-        bounceGif();
-        spawnParticles(laneIdx, best.isPaw);
-
-        if (combo > 0 && combo % 8 === 0) {
-          setDanceGif(currentGifIdx + 1);
-        }
+        playHitSfx(best.isPaw); bounceGif(); spawnParticles(laneIdx, best.isPaw);
+        if (combo > 0 && combo % (isFever ? 4 : 8) === 0) setDanceGif(currentGifIdx + 1);
       }
     }
 
-    function gameLoop(now) {
+    function gameLoop() {
       if (!isPlaying) return;
-      const elapsed = (now - startTime) / 1000;
-      const remain = Math.max(0, GAME_DURATION - elapsed);
-
+      const now = getSongTime();
+      const remain = Math.max(0, totalDuration - now);
       document.getElementById('timeVal').textContent = `${Math.ceil(remain)}s`;
-      document.getElementById('progressBar').style.width = `${Math.min(100, (elapsed / GAME_DURATION) * 100)}%`;
+      document.getElementById('progressBar').style.width = `${Math.min(100, Math.max(0, (now / totalDuration) * 100))}%`;
 
-      if (now - lastGifSwitch > 8000) {
-        setDanceGif(currentGifIdx + 1);
-        lastGifSwitch = now;
-      }
-
-      const interval = Math.max(360, 560 - elapsed * 4);
-      if (now - lastSpawn >= interval && remain > 1.2) {
-        spawnNote();
-        lastSpawn = now;
+      if (now - lastGifSwitch > (combo >= 15 ? 4 : 8)) {
+        setDanceGif(currentGifIdx + 1); lastGifSwitch = now;
       }
 
       const laneH = lanes[0].clientHeight;
-      for (let i = notes.length - 1; i >= 0; i--) {
-        const n = notes[i];
-        if (n.hit) { notes.splice(i, 1); continue; }
-        n.y += (laneH / 1650) * 16.6;
-        n.el.style.top = `${n.y}px`;
-        if (n.y > laneH + 20) {
-          n.el.remove();
-          notes.splice(i, 1);
-          combo = 0;
+      const targetY = laneH - 42;
+
+      for (const n of chart) {
+        if (n.hit || n.missed) continue;
+        const timeUntilHit = n.targetTime - now;
+
+        if (!n.spawned && timeUntilHit <= FALL_TIME) {
+          n.spawned = true;
+          const el = document.createElement('div');
+          el.className = `note ${n.isPaw ? 'n-paw' : LANE_CLASSES[n.lane]}`;
+          el.textContent = n.isPaw ? '🐾' : LANE_ICONS[n.lane];
+          lanes[n.lane].appendChild(el);
+          n.el = el;
+        }
+        if (n.spawned && n.el) {
+          const progress = 1 - (timeUntilHit / FALL_TIME);
+          n.el.style.top = `${progress * targetY - 28}px`;
+        }
+        if (timeUntilHit < -0.24) {
+          n.missed = true; if (n.el) n.el.remove();
+          combo = 0; updateFever();
           document.getElementById('comboVal').textContent = combo;
         }
       }
 
-      if (remain <= 0) {
-        finishGame();
-        return;
-      }
+      if (now >= totalDuration) { finishGame(); return; }
       rafId = requestAnimationFrame(gameLoop);
     }
 
     function startGame() {
+      chart = buildChart();
+      totalDuration = chart[chart.length - 1].targetTime + 2.2;
       score = 0; combo = 0; maxCombo = 0; perfectCount = 0;
-      notes.forEach(n => n.el.remove());
-      notes = [];
       document.getElementById('scoreVal').textContent = '0';
       document.getElementById('comboVal').textContent = '0';
-      setDanceGif(0);
+      lanes.forEach(l => l.querySelectorAll('.note').forEach(el => el.remove()));
+      updateFever(); setDanceGif(0);
       switchScreen('gameScreen');
 
       isPlaying = true;
-      startTime = performance.now();
-      lastSpawn = startTime;
-      lastGifSwitch = startTime;
+      startWallTime = performance.now();
+      lastGifSwitch = 0;
+      useAudioClock = false;
 
       if (bgmAudio) {
         bgmAudio.currentTime = 0;
-        bgmAudio.play().catch(() => startSynthBGM());
-      } else {
-        startSynthBGM();
+        bgmAudio.play().then(() => { useAudioClock = true; }).catch(() => { useAudioClock = false; });
       }
       rafId = requestAnimationFrame(gameLoop);
     }
 
     function finishGame() {
-      isPlaying = false;
-      cancelAnimationFrame(rafId);
-      stopBGM();
-      notes.forEach(n => n.el.remove());
-      notes = [];
-
+      isPlaying = false; cancelAnimationFrame(rafId);
+      if (bgmAudio) { bgmAudio.pause(); bgmAudio.currentTime = 0; }
+      stageBgEl.classList.remove('fever');
       document.getElementById('finalScore').textContent = score;
       document.getElementById('finalCombo').textContent = maxCombo;
       document.getElementById('finalPerfect').textContent = perfectCount;
 
       let rank = 'B';
-      if (score >= 8000) rank = 'S+';
-      else if (score >= 5500) rank = 'S';
-      else if (score >= 3200) rank = 'A';
+      if (score >= 12000) rank = 'S+';
+      else if (score >= 8000) rank = 'S';
+      else if (score >= 4500) rank = 'A';
       document.getElementById('rankVal').textContent = rank;
 
+      document.getElementById('openLetterBtn').style.display = 'block';
+      document.getElementById('letterBox').classList.remove('open');
       switchScreen('resultScreen');
     }
 
-    // Events
     document.getElementById('startBtn').addEventListener('click', startGame);
     document.getElementById('retryBtn').addEventListener('click', startGame);
-
-    document.querySelectorAll('.pad-btn').forEach(btn => {
-      btn.addEventListener('pointerdown', e => {
-        e.preventDefault();
-        hitLane(Number(btn.dataset.lane));
-      });
+    document.getElementById('openLetterBtn').addEventListener('click', () => {
+      document.getElementById('openLetterBtn').style.display = 'none';
+      document.getElementById('letterBox').classList.add('open');
     });
-
+    document.querySelectorAll('.pad-btn').forEach(btn => {
+      btn.addEventListener('pointerdown', e => { e.preventDefault(); hitLane(Number(btn.dataset.lane)); });
+    });
     window.addEventListener('keydown', e => {
       const k = e.key.toLowerCase();
       if (k === 'a' || k === 'arrowleft') hitLane(0);
